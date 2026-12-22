@@ -1,6 +1,6 @@
 # Preparación de datos para EST-01
 
-El mini ETL vive en `experiments/`. Lee los CSV locales, aplica el enmascaramiento a las notas de desarrollo y guarda las filas aprobadas en [notas_desarrollo.csv](../data/03_processed/notas_desarrollo.csv). Los modelos reciben el texto protegido y el código de sexo biológico. La columna `registro_csv` vincula el resultado con la fila del CSV original para auditar la evidencia en local.
+El mini ETL de `experiments/` aplica el mismo enmascarador local a las 60 notas ficticias. Las filas aprobadas se guardan por separado en [notas_desarrollo.csv](../data/03_processed/notas_desarrollo.csv) y [notas_evaluacion.csv](../data/03_processed/notas_evaluacion.csv). Los modelos reciben el texto protegido y el código de sexo biológico. La columna `registro_csv` permite localizar la fila del CSV original para auditar la evidencia en local.
 
 | Resultado | Qué devuelve la preparación |
 | --- | --- |
@@ -9,13 +9,16 @@ El mini ETL vive en `experiments/`. Lee los CSV locales, aplica el enmascaramien
 
 Las máscaras mantienen los índices por carácter del texto original. Para recuperar evidencia, `cita_literal` comprueba que el intervalo sea válido, que permanezca intacto y que coincida exactamente con el fragmento original. La pertinencia clínica de la cita se evaluará cuando se implemente la extracción.
 
-## Comprobación con las notas de desarrollo
+## Resultado de la preparación
 
-De las 30 notas de desarrollo, 30 quedaron preparadas, 5 requirieron enmascaramiento y 0 quedaron bloqueadas. Las pruebas sintéticas cubren los bloqueos por datos dudosos, el RUT con dígito verificador inválido y el rechazo de citas que atraviesan una máscara. El detector se limita a las señales implementadas. La comprobación de fugas en las 10 notas del desafío corresponde a la evaluación reservada.
+| Partición | Notas de origen | Preparadas sin máscaras | Preparadas con máscaras | Revisión local |
+| --- | ---: | ---: | ---: | ---: |
+| Desarrollo | 30 | 25 | 5 | 0 |
+| Evaluación reservada | 30 | 25 | 5 | 0 |
 
-![Resultado de la preparación y cantidad de fragmentos cubiertos por nota](../reports/02_preparacion_datos.png)
+![Resultado del enmascaramiento por partición](../reports/02_preparacion_datos.png)
 
-El primer panel abarca las 30 notas de desarrollo. El segundo toma únicamente las que recibieron máscaras. En esta corrida se cubrieron dos fragmentos en cada una de las cinco notas enmascaradas. El PNG muestra la corrida más reciente y los conteos históricos quedan en la auditoría.
+El enmascarador cubrió dos fragmentos en cada una de las diez notas con máscaras. Las pruebas sintéticas cubren los bloqueos por identificadores dudosos, el RUT con dígito verificador inválido y el rechazo de citas que atraviesan una máscara. La verificación de fugas de extremo a extremo en las diez notas del desafío forma parte de la evaluación de aceptación.
 
 ## Ejecución local
 
@@ -26,9 +29,9 @@ uv run --locked python -m unittest discover -s tests
 
 En VS Code, selecciona el intérprete de `.venv` y ejecuta las celdas `# %%` en orden. La última imprime el resultado agregado.
 
-El experimento imprime el resumen y guarda un JSON nuevo por corrida en `data/02_interim/auditoria/`. Cada registro de la traza indica su posición en el CSV, contando desde 1 después del encabezado, y su estado. En las notas preparadas incluye los intervalos enmascarados, con índices de carácter desde 0 y extremo final exclusivo. En las notas bloqueadas incluye los motivos de revisión. Las huellas SHA-256 permiten comprobar qué CSV, configuración y enmascarador produjeron el resultado.
+El experimento imprime el resumen y guarda un JSON por corrida en `data/02_interim/auditoria/`. Para cada partición registra su CSV y su huella, los conteos y la traza de cada nota. `registro_csv` cuenta las filas de origen desde 1 después del encabezado. Los intervalos enmascarados usan posiciones de carácter desde 0 y extremo final exclusivo. Las notas bloqueadas quedan en la traza con el motivo de revisión y sin una fila de texto en el CSV. Las huellas SHA-256 vinculan las salidas con sus fuentes, configuración y enmascarador.
 
-El JSON guarda la huella del CSV de salida. Los casos derivados a revisión aparecen en la traza con sus motivos. Las claves de `etiquetas.csv` permiten excluir las notas reservadas. El CSV procesado contiene datos ficticios de desarrollo y se versiona junto a su auditoría.
+El ETL usa las claves de `etiquetas.csv` para separar los lotes. M0 en desarrollo usa exclusivamente `notas_desarrollo.csv`. El CSV de evaluación queda reservado para comparar métodos con sus reglas fijadas.
 
 ### Docker
 

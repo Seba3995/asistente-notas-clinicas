@@ -1,5 +1,5 @@
 # %%
-"""Mini ETL local para preparar y auditar el CSV de desarrollo."""
+"""Mini ETL local para preparar y auditar las 60 notas ficticias de EST-01."""
 
 import csv
 import json
@@ -21,64 +21,74 @@ else:
 
 
 # %%
+def preparar_particion(notas: list[tuple[int, dict[str, str]]]) -> tuple[list[dict], dict]:
+    """Aplicar el mismo enmascarador a cada nota y conservar solo la traza permitida."""
+    from experiments._enmascaramiento import RevisionLocal, preparar_nota
+
+    reasons = Counter()
+    mask_counts = Counter()
+    trace = []
+    processed = []
+    for record, row in notas:
+        result = preparar_nota(row["texto"], row["sexo_biologico_codigo"])
+        if isinstance(result, RevisionLocal):
+            reasons.update(result.motivos)
+            trace.append({
+                "registro_csv": record,
+                "estado": "revision_local",
+                "motivos": result.motivos,
+            })
+            continue
+        if result.fragmentos_enmascarados:
+            mask_counts[result.fragmentos_enmascarados] += 1
+        processed.append({
+            "registro_csv": record,
+            "sexo_biologico_codigo": result.sexo_biologico_codigo,
+            "texto_protegido": result.texto,
+        })
+        trace.append({
+            "registro_csv": record,
+            "estado": "preparada",
+            "intervalos_enmascarados": result.intervalos_enmascarados(),
+        })
+    report = {
+        "notas": len(trace),
+        "preparadas": len(processed),
+        "preparadas_con_enmascaramiento": sum(mask_counts.values()),
+        "notas_por_fragmentos_enmascarados": [
+            {"fragmentos": fragments, "notas": count}
+            for fragments, count in sorted(mask_counts.items())
+        ],
+        "revision_local": len(trace) - len(processed),
+        "motivos": dict(sorted(reasons.items())),
+    }
+    return processed, {"resumen": report, "traza": trace}
+
+
+# %%
 def main() -> int:
-    """Generar el CSV protegido y una traza sin texto clínico ni claves."""
+    """Generar dos CSV protegidos y una auditoría sin texto clínico ni claves."""
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from experiments._auditoria import guardar_corrida
-    from experiments._desarrollo import CSV_PROCESADO, cargar_desarrollo, guardar_procesadas
-    from experiments._enmascaramiento import RevisionLocal, preparar_nota
+    from experiments._desarrollo import CSV_PROCESADOS, cargar_particiones, guardar_procesadas
     from experiments._graficos import graficar_preparacion
 
     try:
         with (ROOT / CONFIG_PATH).open("rb") as config:
             paths = tomllib.load(config)["rutas"]
-        desarrollo, _ = cargar_desarrollo(
-            ROOT / paths["notas"], ROOT / paths["etiquetas_evaluacion"]
-        )
-
-        counts = Counter()
-        reasons = Counter()
-        mask_counts = Counter()
-        trace = []
-        processed = []
-        for record, row in desarrollo:
-            result = preparar_nota(row["texto"], row["sexo_biologico_codigo"])
-            if isinstance(result, RevisionLocal):
-                counts["revision_local"] += 1
-                reasons.update(result.motivos)
-                trace.append({
-                    "registro_csv": record,
-                    "estado": "revision_local",
-                    "motivos": result.motivos,
-                })
-            else:
-                counts["preparadas"] += 1
-                if result.fragmentos_enmascarados:
-                    mask_counts[result.fragmentos_enmascarados] += 1
-                processed.append({
-                    "registro_csv": record,
-                    "sexo_biologico_codigo": result.sexo_biologico_codigo,
-                    "texto_protegido": result.texto,
-                })
-                trace.append({
-                    "registro_csv": record,
-                    "estado": "preparada",
-                    "intervalos_enmascarados": result.intervalos_enmascarados(),
-                })
-        report = {
-            "notas_de_desarrollo": len(trace),
-            "preparadas": counts["preparadas"],
-            "preparadas_con_enmascaramiento": sum(mask_counts.values()),
-            "notas_por_fragmentos_enmascarados": [
-                {"fragmentos": fragments, "notas": count}
-                for fragments, count in sorted(mask_counts.items())
-            ],
-            "revision_local": counts["revision_local"],
-            "motivos": dict(sorted(reasons.items())),
-        }
-        csv_path = ROOT / paths["procesados"] / CSV_PROCESADO
-        guardar_procesadas(csv_path, processed)
+        notas = cargar_particiones(ROOT / paths["notas"], ROOT / paths["etiquetas_evaluacion"])
+        particiones = {}
+        for nombre, filas in notas.items():
+            processed, ficha = preparar_particion(filas)
+            csv_path = ROOT / paths["procesados"] / CSV_PROCESADOS[nombre]
+            guardar_procesadas(csv_path, processed)
+            ficha["csv_procesado"] = {
+                "ruta": csv_path.relative_to(ROOT).as_posix(),
+                "sha256": sha256(csv_path.read_bytes()).hexdigest(),
+            }
+            particiones[nombre] = ficha
+        resumen = {nombre: ficha["resumen"] for nombre, ficha in particiones.items()}
         artifact = guardar_corrida(
             ROOT / paths["intermedios"] / "auditoria",
             "preparacion",
@@ -91,16 +101,11 @@ def main() -> int:
                 "sha256_enmascarador": sha256(
                     (ROOT / "experiments/_enmascaramiento.py").read_bytes()
                 ).hexdigest(),
-                "csv_procesado": {
-                    "ruta": csv_path.relative_to(ROOT).as_posix(),
-                    "sha256": sha256(csv_path.read_bytes()).hexdigest(),
-                },
-                "resumen": report,
-                "traza": trace,
+                "particiones": particiones,
             },
         )
         figure = ROOT / paths["reportes"] / "02_preparacion_datos.png"
-        graficar_preparacion(report, figure)
+        graficar_preparacion(resumen, figure)
     except (OSError, ValueError, KeyError, csv.Error):
         print(
             "No se pudo completar la preparación. Revise rutas, CSV y permisos.",
@@ -108,8 +113,9 @@ def main() -> int:
         )
         return 1
 
-    print(json.dumps(report, ensure_ascii=False, indent=2))
-    print(f"CSV protegido guardado en {csv_path.relative_to(ROOT)}", file=sys.stderr)
+    print(json.dumps(resumen, ensure_ascii=False, indent=2))
+    for ficha in particiones.values():
+        print(f"CSV protegido guardado en {ficha['csv_procesado']['ruta']}", file=sys.stderr)
     print(f"Auditoría guardada en {artifact.relative_to(ROOT)}", file=sys.stderr)
     print(f"Figura guardada en {figure.relative_to(ROOT)}", file=sys.stderr)
     return 0

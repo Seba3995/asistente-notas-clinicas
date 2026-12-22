@@ -25,11 +25,11 @@ El proveedor incluyó 10 notas con identificadores inventados para comprobar el 
 
 ## Decisiones para la preparación
 
-1. Explorar y ajustar la preparación con las 30 notas sin etiqueta. Para la primera evaluación, fijar la configuración antes de puntuar las 30 notas etiquetadas y declarar por separado los dos casos cuyo resultado ya divulga el desafío.
+1. Explorar y ajustar la preparación con las 30 notas sin etiqueta. Aplicar el mismo enmascarador fijado a las 60 notas y conservar la reserva de las 30 etiquetadas para la evaluación. Declarar por separado los dos casos cuyo resultado ya divulga el desafío.
 2. Mantener la nota original en el entorno local para comprobar las citas. Enmascarar nombres, teléfonos, correos y RUT antes de extraer antecedentes, incluso si el RUT tiene un dígito verificador inválido. Verificar que los fragmentos de evidencia sean literales, pertinentes y libres de identificadores antes de incorporarlos a una salida.
 3. Entregar al extractor el texto protegido y los metadatos clínicos que requiera el protocolo. Los IDs de nota, paciente y médico quedan fuera de esa entrada. La aplicación podrá usar las claves por separado para enlazar la evaluación o construir el aviso con el código del paciente.
 4. Preservar unidades, decimales, fechas, negaciones y distinciones temporales. La preparación conservará la evidencia necesaria para distinguir un dato faltante, como una HbA1c ausente, de una exclusión confirmada, como el uso actual de insulina.
-5. Mantener el texto en memoria durante la preparación. Exportar las notas de desarrollo aprobadas al CSV protegido y registrar su huella en la auditoría. [Salida de preparación](data_preparation.md)
+5. Mantener el texto en memoria durante la preparación. Exportar las notas aprobadas a un CSV protegido por partición y registrar ambas huellas en la auditoría. [Salida de preparación](data_preparation.md)
 6. Si queda un posible identificador sin resolver, detener el procesamiento de esa nota y enviarla a revisión local antes de cualquier extracción o envío.
 
 ## Reproducir el perfil

@@ -25,4 +25,4 @@ Medir detección y enmascaramiento por tipo de identificador, falsos positivos d
 
 ## Estado y limitaciones
 
-El módulo de preparación aplica enmascaramiento local antes de la extracción y bloquea las notas con señales de identificación que quedan sin resolver. La comprobación se realizó con notas de desarrollo y pruebas sintéticas. La evaluación sobre el conjunto reservado sigue pendiente. [Preparación de datos](data_preparation.md)
+El módulo de preparación aplica el mismo enmascaramiento local a las 60 notas antes de la extracción. Las notas con señales de identificación sin resolver pasan a revisión local. Los CSV protegidos conservan por separado los lotes de desarrollo y de evaluación reservada. La comprobación de fugas de extremo a extremo sigue pendiente. [Preparación de datos](data_preparation.md)
