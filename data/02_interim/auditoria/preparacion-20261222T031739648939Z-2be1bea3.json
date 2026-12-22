@@ -1,0 +1,214 @@
+{
+  "etapa": "preparacion",
+  "ejecutado_utc": "2026-12-22T03:17:39.648939+00:00",
+  "sha256_fuentes": {
+    "data/01_raw/notas_clinicas.csv": "66820543a730d5d15b6eb99ee32b05ff32adb398699219b7e0dbfca2db15c25c",
+    "data/01_raw/etiquetas.csv": "0a1d52e7dd3af0be781fa5aebb1b2a81a23cdfbed7c6cbc9190658176af4b9c2"
+  },
+  "sha256_configuracion": "8335a3f7782d82bdc7d464b349853a3e3c09cd314a575a7acd4a569ece0208ef",
+  "sha256_enmascarador": "674c0ad322e490e9f87c5a9735e0164060e9c7c7cbb170eaaaa63c37905f9c4f",
+  "resumen": {
+    "notas_de_desarrollo": 30,
+    "preparadas": 30,
+    "preparadas_con_enmascaramiento": 5,
+    "revision_local": 0,
+    "motivos": {}
+  },
+  "traza": [
+    {
+      "registro_csv": 1,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 2,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 4,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 7,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 8,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 11,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 13,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 16,
+      "estado": "preparada",
+      "intervalos_enmascarados": [
+        [
+          634,
+          657
+        ],
+        [
+          668,
+          683
+        ]
+      ]
+    },
+    {
+      "registro_csv": 18,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 23,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 29,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 30,
+      "estado": "preparada",
+      "intervalos_enmascarados": [
+        [
+          613,
+          637
+        ],
+        [
+          646,
+          682
+        ]
+      ]
+    },
+    {
+      "registro_csv": 31,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 33,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 34,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 36,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 37,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 39,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 40,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 41,
+      "estado": "preparada",
+      "intervalos_enmascarados": [
+        [
+          612,
+          632
+        ],
+        [
+          641,
+          675
+        ]
+      ]
+    },
+    {
+      "registro_csv": 42,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 43,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 46,
+      "estado": "preparada",
+      "intervalos_enmascarados": [
+        [
+          619,
+          638
+        ],
+        [
+          649,
+          664
+        ]
+      ]
+    },
+    {
+      "registro_csv": 48,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 50,
+      "estado": "preparada",
+      "intervalos_enmascarados": [
+        [
+          621,
+          644
+        ],
+        [
+          653,
+          689
+        ]
+      ]
+    },
+    {
+      "registro_csv": 53,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 54,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 56,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 57,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    },
+    {
+      "registro_csv": 58,
+      "estado": "preparada",
+      "intervalos_enmascarados": []
+    }
+  ]
+}

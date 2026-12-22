@@ -1,5 +1,5 @@
 # %%
-"""Perfilar los datos ficticios de EST-01 desde la raíz del repositorio.
+"""Perfilar los datos ficticios de EST-01.
 
 Las etiquetas solo se consultan por nota_id para identificar las notas
 reservadas. La salida contiene exclusivamente cifras agregadas.
@@ -34,6 +34,15 @@ LABEL_FIELDS = (
     "otro_estudio",
 )
 CATALOG_PATH = Path("data/reference/codigos_n231")
+CONFIG_PATH = Path("config/experiments.toml")
+if "__file__" in globals():
+    ROOT = Path(__file__).resolve().parents[1]
+else:
+    current = Path.cwd()
+    ROOT = next(
+        (path for path in (current, *current.parents) if (path / CONFIG_PATH).is_file()),
+        current,
+    )
 
 
 # %%
@@ -80,19 +89,22 @@ def describe_notes(notes: list[dict[str, str]]) -> dict:
 # %%
 def profile_data() -> tuple[dict, bool]:
     """Generar el perfil y marcar fallos de integridad para la preparación."""
-    with Path("config/experiments.toml").open("rb") as config:
+    with (ROOT / CONFIG_PATH).open("rb") as config:
         paths = tomllib.load(config)["rutas"]
     notes_path = Path(paths["notas"])
     labels_path = Path(paths["etiquetas_evaluacion"])
     sex_path = CATALOG_PATH / "sexo_biologico_v1.0.0.csv"
     identifier_path = CATALOG_PATH / "tipo_identificador_v1.0.0.csv"
-    notes = read_csv(notes_path, NOTE_FIELDS)
-    reserved_ids = [row["nota_id"] for row in read_csv(labels_path, LABEL_FIELDS)]
+    notes = read_csv(ROOT / notes_path, NOTE_FIELDS)
+    reserved_ids = [row["nota_id"] for row in read_csv(ROOT / labels_path, LABEL_FIELDS)]
     reserved = set(reserved_ids)
     development = [note for note in notes if note["nota_id"] not in reserved]
+    length_bins = Counter(
+        (len(note["texto"].split()) // 5) * 5 for note in development
+    )
     evaluation = [note for note in notes if note["nota_id"] in reserved]
-    sex_codes = read_catalog(sex_path)
-    identifier_codes = read_catalog(identifier_path)
+    sex_codes = read_catalog(ROOT / sex_path)
+    identifier_codes = read_catalog(ROOT / identifier_path)
 
     dev_patients = {note["paciente_id"] for note in development}
     eval_patients = {note["paciente_id"] for note in evaluation}
@@ -119,13 +131,21 @@ def profile_data() -> tuple[dict, bool]:
     }
     report = {
         "conjunto": describe_notes(notes),
-        "desarrollo": describe_notes(development),
+        "desarrollo": {
+            **describe_notes(development),
+            "longitud_por_intervalo": [
+                {"desde": start, "hasta": start + 4, "notas": length_bins[start]}
+                for start in range(
+                    min(length_bins, default=0), max(length_bins, default=-5) + 5, 5
+                )
+            ],
+        },
         "evaluacion_reservada": {"notas": len(evaluation)},
         "campos_vacios": missing,
         "integridad": checks,
         "textos_normalizados_repetidos": len(notes) - len(dev_texts | eval_texts),
         "sha256_fuentes": {
-            path.as_posix(): sha256(path.read_bytes()).hexdigest()
+            path.as_posix(): sha256((ROOT / path).read_bytes()).hexdigest()
             for path in (notes_path, labels_path, sex_path, identifier_path)
         },
     }
@@ -139,17 +159,38 @@ def profile_data() -> tuple[dict, bool]:
 
 def main() -> int:
     """Emitir el perfil y salir con un código distinto de cero si falla."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from experiments._auditoria import guardar_corrida
+    from experiments._graficos import graficar_comprension
+
     try:
         report, has_errors = profile_data()
+        with (ROOT / CONFIG_PATH).open("rb") as config:
+            paths = tomllib.load(config)["rutas"]
+        artifact = guardar_corrida(
+            ROOT / paths["intermedios"] / "auditoria",
+            "comprension",
+            {"integridad_correcta": not has_errors, "perfil": report},
+        )
+        figure = ROOT / paths["reportes"] / "01_comprension_datos.png"
+        graficar_comprension(report, figure)
     except (OSError, ValueError, csv.Error, KeyError):
         print(
-            "No se pudo generar el perfil. Revise rutas, codificación y esquema.",
+            "No se pudo completar el perfil. Revise rutas, CSV y permisos.",
             file=sys.stderr,
         )
         return 1
     print(json.dumps(report, ensure_ascii=False, indent=2))
+    print(f"Auditoría guardada en {artifact.relative_to(ROOT)}", file=sys.stderr)
+    print(f"Figura guardada en {figure.relative_to(ROOT)}", file=sys.stderr)
     return int(has_errors)
 
 
+# %%
 if __name__ == "__main__":
-    raise SystemExit(main())
+    status = main()
+    if "__file__" in globals() and status:
+        raise SystemExit(status)
+
+# %%

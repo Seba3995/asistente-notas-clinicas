@@ -25,4 +25,4 @@ Medir detección y enmascaramiento por tipo de identificador, falsos positivos d
 
 ## Estado y limitaciones
 
-Este documento establece el diseño inicial; no existen aún mecanismos implementados ni resultados de validación. El conjunto de datos es ficticio y no permite certificar el manejo de datos clínicos reales.
+El módulo de preparación aplica enmascaramiento local antes de la extracción y bloquea las notas con señales de identificación que quedan sin resolver. La comprobación se realizó con notas de desarrollo y pruebas sintéticas. La evaluación sobre el conjunto reservado sigue pendiente. [Preparación de datos](data_preparation.md)

@@ -6,3 +6,9 @@
 !config/experiments.toml
 !experiments/
 !experiments/01_comprension_datos.py
+!experiments/02_preparacion_datos.py
+!experiments/_auditoria.py
+!experiments/_enmascaramiento.py
+!experiments/_desarrollo.py
+!experiments/_graficos.py
+!experiments/_graficos.py

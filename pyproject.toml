@@ -4,3 +4,11 @@ version = "0.1.0"
 description = "Prueba de concepto de apoyo a la evaluación de candidaturas para EST-01."
 requires-python = ">=3.12,<3.13"
 dependencies = []
+
+[dependency-groups]
+experiments = [
+    "matplotlib>=3.11.2",
+]
+
+[tool.uv]
+default-groups = ["experiments"]

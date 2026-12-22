@@ -29,7 +29,7 @@ El proveedor incluyó 10 notas con identificadores inventados para comprobar el 
 2. Mantener la nota original en el entorno local para comprobar las citas. Enmascarar nombres, teléfonos, correos y RUT antes de extraer antecedentes, incluso si el RUT tiene un dígito verificador inválido. Verificar que los fragmentos de evidencia sean literales, pertinentes y libres de identificadores antes de incorporarlos a una salida.
 3. Entregar al extractor el texto protegido y los metadatos clínicos que requiera el protocolo. Los IDs de nota, paciente y médico quedan fuera de esa entrada. La aplicación podrá usar las claves por separado para enlazar la evaluación o construir el aviso con el código del paciente.
 4. Preservar unidades, decimales, fechas, negaciones y distinciones temporales. La preparación conservará la evidencia necesaria para distinguir un dato faltante, como una HbA1c ausente, de una exclusión confirmada, como el uso actual de insulina.
-5. Mantener el texto protegido en memoria por defecto. Solo cuando se necesite inspeccionar un error se podrá guardar un archivo local protegido en `data/02_interim/`.
+5. Mantener el texto en memoria durante la preparación. Exportar las notas de desarrollo aprobadas al CSV protegido y registrar su huella en la auditoría. [Salida de preparación](data_preparation.md)
 6. Si queda un posible identificador sin resolver, detener el procesamiento de esa nota y enviarla a revisión local antes de cualquier extracción o envío.
 
 ## Reproducir el perfil
@@ -40,13 +40,25 @@ Desde la raíz del repositorio, ejecutar con Python 3.12.4 y uv.
 uv run --locked python experiments/01_comprension_datos.py
 ```
 
-El script informa conteos y huellas de las fuentes. Devuelve un código distinto de cero si falla el esquema, la integridad o la separación de los conjuntos. Usa la biblioteca estándar de Python. Tanto la ejecución local como Docker usan `pyproject.toml` y `uv.lock`. [Uso de uv en Docker](https://docs.astral.sh/uv/guides/integration/docker/)
+Para ejecutarlo por celdas `# %%` en VS Code, selecciona el intérprete de `.venv` y ejecuta las celdas en orden. La última llama a `main()` e imprime el perfil. La sesión puede partir desde la raíz o desde `experiments/`.
 
-El contenedor de experimentos sincroniza el entorno con `uv sync --locked`. Al ejecutar el perfil, los datos se montan en solo lectura y el contenedor se ejecuta sin red. En PowerShell, ejecutar desde la raíz.
+El script informa conteos y huellas de las fuentes. Devuelve un código distinto de cero si falla el esquema, la integridad o la separación de los conjuntos. Matplotlib pertenece al grupo de dependencias de experimentación, fijado en `uv.lock` para uv y Docker. [Uso de uv en Docker](https://docs.astral.sh/uv/guides/integration/docker/)
+
+Cada corrida guarda el perfil agregado y el estado de integridad en un JSON nuevo en `data/02_interim/auditoria/`. El PNG se actualiza con la corrida más reciente. El panel derecho agrupa la longitud de las notas de desarrollo en intervalos de cinco palabras.
+
+![Reparto de las notas y distribución de longitud en desarrollo](../reports/01_comprension_datos.png)
+
+### Docker
+
+Los datos fuente se montan en solo lectura. La auditoría y las figuras se escriben en sus carpetas de salida. En PowerShell, ejecutar desde la raíz.
 
 ```powershell
 docker build -t est01-datos:local .
-docker run --rm --network none --mount "type=bind,source=$((Get-Location).Path)/data,target=/app/data,readonly" est01-datos:local
+New-Item -ItemType Directory -Force data/02_interim/auditoria,reports | Out-Null
+$fuentes = "type=bind,source=$((Get-Location).Path)/data,target=/app/data,readonly"
+$auditoria = "type=bind,source=$((Get-Location).Path)/data/02_interim/auditoria,target=/app/data/02_interim/auditoria"
+$figuras = "type=bind,source=$((Get-Location).Path)/reports,target=/app/reports"
+docker run --rm --network none --mount $fuentes --mount $auditoria --mount $figuras est01-datos:local
 ```
 
 La ejecución de referencia con uv 0.13.5 y la del contenedor devolvieron el mismo perfil agregado, incluidas las cuatro huellas de las fuentes.

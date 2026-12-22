@@ -5,3 +5,4 @@ data/01_raw/*.txt text eol=lf
 data/01_raw/*.json text eol=lf
 data/reference/*.md text eol=lf
 data/reference/codigos_n231/*.csv text eol=crlf
+data/03_processed/*.csv text eol=lf

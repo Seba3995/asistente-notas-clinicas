@@ -2,7 +2,7 @@ FROM python:3.12.4-slim-bookworm@sha256:a3e58f9399353be051735f09be0316bfdeab571a
 COPY --from=ghcr.io/astral-sh/uv:0.13.5 /uv /usr/local/bin/uv
 
 WORKDIR /app
-ENV PYTHONUTF8=1
+ENV PYTHONUTF8=1 MPLCONFIGDIR=/tmp/matplotlib
 
 COPY . .
 RUN uv sync --locked --no-dev --no-python-downloads

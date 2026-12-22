@@ -1,0 +1,57 @@
+{
+  "etapa": "comprension",
+  "ejecutado_utc": "2026-12-22T03:17:39.039565+00:00",
+  "integridad_correcta": true,
+  "perfil": {
+    "conjunto": {
+      "notas": 60,
+      "pacientes_distintos": 60,
+      "medicos_distintos": 6,
+      "palabras_por_nota": {
+        "minimo": 80,
+        "mediana": 88.0,
+        "maximo": 103,
+        "fuera_del_rango_descrito_80_a_200": 0
+      }
+    },
+    "desarrollo": {
+      "notas": 30,
+      "pacientes_distintos": 30,
+      "medicos_distintos": 6,
+      "palabras_por_nota": {
+        "minimo": 84,
+        "mediana": 88.0,
+        "maximo": 102,
+        "fuera_del_rango_descrito_80_a_200": 0
+      }
+    },
+    "evaluacion_reservada": {
+      "notas": 30
+    },
+    "campos_vacios": {
+      "nota_id": 0,
+      "paciente_id": 0,
+      "tipo_identificador": 0,
+      "sexo_biologico_codigo": 0,
+      "medico_id": 0,
+      "texto": 0
+    },
+    "integridad": {
+      "claves_nota_repetidas": 0,
+      "claves_reservadas_repetidas": 0,
+      "claves_reservadas_vacias": 0,
+      "claves_reservadas_sin_nota": 0,
+      "codigos_sexo_fuera_de_catalogo": 0,
+      "tipos_identificador_fuera_de_catalogo": 0,
+      "pacientes_en_ambos_grupos": 0,
+      "textos_normalizados_en_ambos_grupos": 0
+    },
+    "textos_normalizados_repetidos": 0,
+    "sha256_fuentes": {
+      "data/01_raw/notas_clinicas.csv": "66820543a730d5d15b6eb99ee32b05ff32adb398699219b7e0dbfca2db15c25c",
+      "data/01_raw/etiquetas.csv": "0a1d52e7dd3af0be781fa5aebb1b2a81a23cdfbed7c6cbc9190658176af4b9c2",
+      "data/reference/codigos_n231/sexo_biologico_v1.0.0.csv": "8b5af077e0573bb1e4ef48e727d641f9748355af38563a1705ef49b9cd4f9a14",
+      "data/reference/codigos_n231/tipo_identificador_v1.0.0.csv": "d53be323205ff45dcfae7d8b4f4ea4ed49dce463562fab0a2c2e2008004ffa80"
+    }
+  }
+}

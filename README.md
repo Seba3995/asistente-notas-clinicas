@@ -32,6 +32,10 @@ De las 60 notas ficticias, 30 tienen una clasificación de referencia. Sobre esa
 
 El problema y los criterios de aceptación están definidos. La comprensión de datos de EST-01 cuenta con un perfil reproducible y documenta qué se debe preservar durante la preparación. [Comprensión de los datos](docs/data_understanding.md)
 
+La preparación local enmascara los identificadores antes de la extracción. Cuando una señal queda sin resolver, deriva la nota a revisión local. La primera verificación usa las 30 notas de desarrollo. [Preparación de datos](docs/data_preparation.md)
+
+La preparación local enmascara los identificadores antes de la extracción. Cuando una señal queda sin resolver, deriva la nota a revisión local. La primera verificación usa las 30 notas de desarrollo. [Preparación de datos](docs/data_preparation.md)
+
 ## Metodología
 
 El trabajo sigue CRISP-DM. La preparación de datos precede a la comparación de estrategias y a la evaluación reservada. La API se incorporará después de evaluar el método seleccionado.
@@ -60,7 +64,9 @@ La evaluación considerará:
 - Robustez ante variaciones lingüísticas.
 - Latencia, consumo de recursos y costo computacional.
 
-Las figuras, tablas y métricas agregadas podrán consultarse en `reports/` una vez generadas y revisadas. El README final incorporará la comparación cuantitativa con la línea base, tres errores explicados, las decisiones metodológicas y los costos observados; por ahora no existen resultados. La metodología se documenta en [docs/evaluation.md](docs/evaluation.md).
+Los gráficos exploratorios muestran el reparto de las notas, la distribución de longitud en desarrollo y el resultado del enmascaramiento. [Gráfico de comprensión](reports/01_comprension_datos.png) · [Gráfico de preparación](reports/02_preparacion_datos.png)
+
+El README final incorporará la comparación cuantitativa con la línea base, tres errores explicados, las decisiones metodológicas y los costos observados. [Diseño de evaluación](docs/evaluation.md)
 
 ## Arquitectura
 
