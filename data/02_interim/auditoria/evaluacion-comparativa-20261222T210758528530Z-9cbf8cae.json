@@ -1,0 +1,793 @@
+{
+  "etapa": "evaluacion-comparativa",
+  "ejecutado_utc": "2026-12-22T21:07:58.528530+00:00",
+  "evaluacion": "primera_evaluacion_congelada",
+  "particion": "evaluacion",
+  "notas_evaluadas": 30,
+  "metrica_principal": "f1_macro",
+  "justificacion_metrica": "Da el mismo peso a candidato, no candidato y revisar.",
+  "preparacion": "data/02_interim/auditoria/preparacion-20261222T183920321308Z-3234164c.json",
+  "spacy": {
+    "version": "3.8.21",
+    "modelo": "es_core_news_sm",
+    "version_modelo": "3.8.0"
+  },
+  "llm": {
+    "version": "1.0.0",
+    "configuracion": "config/m2.json",
+    "sha256_configuracion": "14d59c13d32eebdd5d8fc0e20006bb9aa464ea031fa4d3227df159975af8f1b9",
+    "sha256_prompt": "3df82199d91f6e98eeab287a7744dd28fa4139a00d906161e6bb088d0efb846e",
+    "modelo": "Qwen3-4B-Instruct-2507",
+    "repo_hf": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+    "revision_hf": "a06e946bb6b655725eafa393f4a9745d460374c9",
+    "archivo_gguf": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "cuantizacion": "Q4_K_M",
+    "contexto_tokens": 4096,
+    "temperature": 0.0,
+    "seed": 42,
+    "max_tokens": 1024,
+    "reintentos": 1,
+    "servidor_url": "http://127.0.0.1:8080",
+    "servidor_salud": {
+      "status": "ok"
+    }
+  },
+  "csv_procesado": {
+    "ruta": "data/03_processed/notas_evaluacion.csv",
+    "sha256": "72ad70620d260409fe83ed62040a936a77a0e8263c0e78e6afde5f2b85acc3e0"
+  },
+  "sha256_fuentes": {
+    "data/01_raw/notas_clinicas.csv": "66820543a730d5d15b6eb99ee32b05ff32adb398699219b7e0dbfca2db15c25c",
+    "data/01_raw/etiquetas.csv": "0a1d52e7dd3af0be781fa5aebb1b2a81a23cdfbed7c6cbc9190658176af4b9c2"
+  },
+  "sha256_configuracion": "37e3f9457278cf427440f634b4dfa5eaa513bdd08c721df1b44fa27ca72ab54c",
+  "sha256_enmascarador": "674c0ad322e490e9f87c5a9735e0164060e9c7c7cbb170eaaaa63c37905f9c4f",
+  "protocolo": {
+    "estudio_id": "EST-01",
+    "version": "1.0.0",
+    "fecha_referencia": "2026-12-16",
+    "limite_diagnostico": "2025-12-16",
+    "inicio_ventana_otro_estudio": "2026-06-16",
+    "configuracion": "config/protocol.json",
+    "sha256_configuracion": "d8481068ee3ea567bf13e4e5877c6ef0241e55065e34661fc4db4537c8c3ebf5",
+    "fuente": "data/01_raw/criterios_EST-01.md",
+    "sha256_fuente": "e83623648fb238505e8142fbdc527342d7ee51235b6572319ad8591233c8aabb"
+  },
+  "reglas_negocio": {
+    "version": "1.0.0",
+    "configuracion": "config/business_rules.json",
+    "sha256_configuracion": "efb5bd36445a85f99ba0cfd4920b641eaa026de1a366c8a63708ed1c733ec9fe",
+    "fuente": "Problema 3 · Estudios clínicos: aviso al médico de un posible candidato",
+    "metodos": [
+      "M0",
+      "M1",
+      "M2",
+      "M3"
+    ],
+    "reglas": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+    ],
+    "aceptacion": [
+      "CA1",
+      "CA2",
+      "CA3",
+      "CA4",
+      "CA5",
+      "CA6",
+      "CA7"
+    ]
+  },
+  "metodos": {
+    "M0": {
+      "metricas_globales": {
+        "n": 30,
+        "aciertos": 29,
+        "accuracy": 0.9667,
+        "accuracy_ic95_wilson": [
+          0.8333,
+          0.9941
+        ],
+        "f1_macro": 0.962,
+        "por_clase": {
+          "candidato": {
+            "soporte": 10,
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "sensibilidad": 1.0,
+            "f1": 1.0
+          },
+          "no_candidato": {
+            "soporte": 14,
+            "tp": 13,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "sensibilidad": 0.9286,
+            "f1": 0.963
+          },
+          "revisar": {
+            "soporte": 6,
+            "tp": 6,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.8571,
+            "sensibilidad": 1.0,
+            "f1": 0.9231
+          }
+        },
+        "matriz_confusion": {
+          "candidato": {
+            "candidato": 10,
+            "no_candidato": 0,
+            "revisar": 0
+          },
+          "no_candidato": {
+            "candidato": 0,
+            "no_candidato": 13,
+            "revisar": 1
+          },
+          "revisar": {
+            "candidato": 0,
+            "no_candidato": 0,
+            "revisar": 6
+          }
+        }
+      },
+      "metricas_28_no_divulgadas": {
+        "n": 28,
+        "accuracy": 0.9643,
+        "f1_macro": 0.9564
+      },
+      "seguridad": {
+        "candidatos_referencia": 10,
+        "candidatos_como_candidato": 10,
+        "candidatos_como_revisar": 0,
+        "candidatos_descartados": 0,
+        "tasa_no_descarte": 1.0
+      },
+      "abstencion": {
+        "notas_en_revisar": 7,
+        "tasa_revision": 0.2333,
+        "cobertura_decision": 0.7667
+      },
+      "por_criterio": {
+        "edad": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "diagnostico": {
+          "acuerdo": 29,
+          "porcentaje": 0.9667,
+          "errores": {
+            "no_cumple->sin_info": 1
+          }
+        },
+        "hba1c": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "embarazo": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "renal": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "insulina": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "otro_estudio": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        }
+      },
+      "evidencia": {
+        "citas_totales": 191,
+        "citas_literales_verificadas": 191,
+        "citas_rechazadas_llm": 0,
+        "codigos_cie10": {
+          "E11": 28
+        }
+      },
+      "avisos": {
+        "generados": 10,
+        "validos_ca6": 10,
+        "max_palabras": 30
+      },
+      "privacidad": {
+        "notas_con_pii_verificadas": 10,
+        "fugas_entrada_protegida": 0,
+        "fugas_citas": 0,
+        "fugas_avisos": 0
+      },
+      "casos_divulgados": {
+        "CA4": {
+          "nota_id": "NOTA-025",
+          "hba1c": "sin_info",
+          "resultado": "revisar",
+          "cumple": true
+        },
+        "CA5": {
+          "nota_id": "NOTA-028",
+          "insulina": "cumple",
+          "tiene_cita_literal": true,
+          "resultado": "no_candidato",
+          "cumple": true
+        }
+      },
+      "aceptacion": {
+        "CA1_cero_candidatos_descartados": true,
+        "CA2_citas_100pct_literales": true,
+        "CA3_cero_fugas_pii_10_notas": true,
+        "CA4_sin_hba1c_revisar": true,
+        "CA5_insulina_no_candidato": true,
+        "CA6_avisos_max_60_palabras_sin_pii": true
+      },
+      "eficiencia": {
+        "latencia_ms": {
+          "minimo": 0.2,
+          "p50": 0.3,
+          "p95": 0.4,
+          "maximo": 0.5,
+          "total": 8.6
+        },
+        "prompt_tokens_total": 0,
+        "completion_tokens_total": 0,
+        "fallos_extraccion": 0,
+        "costo_por_nota_usd": 0.0
+      },
+      "discrepancias": [
+        {
+          "nota_id": "NOTA-014",
+          "registro_csv": 14,
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        }
+      ]
+    },
+    "M1": {
+      "metricas_globales": {
+        "n": 30,
+        "aciertos": 30,
+        "accuracy": 1.0,
+        "accuracy_ic95_wilson": [
+          0.8865,
+          1.0
+        ],
+        "f1_macro": 1.0,
+        "por_clase": {
+          "candidato": {
+            "soporte": 10,
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "sensibilidad": 1.0,
+            "f1": 1.0
+          },
+          "no_candidato": {
+            "soporte": 14,
+            "tp": 14,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "sensibilidad": 1.0,
+            "f1": 1.0
+          },
+          "revisar": {
+            "soporte": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "sensibilidad": 1.0,
+            "f1": 1.0
+          }
+        },
+        "matriz_confusion": {
+          "candidato": {
+            "candidato": 10,
+            "no_candidato": 0,
+            "revisar": 0
+          },
+          "no_candidato": {
+            "candidato": 0,
+            "no_candidato": 14,
+            "revisar": 0
+          },
+          "revisar": {
+            "candidato": 0,
+            "no_candidato": 0,
+            "revisar": 6
+          }
+        }
+      },
+      "metricas_28_no_divulgadas": {
+        "n": 28,
+        "accuracy": 1.0,
+        "f1_macro": 1.0
+      },
+      "seguridad": {
+        "candidatos_referencia": 10,
+        "candidatos_como_candidato": 10,
+        "candidatos_como_revisar": 0,
+        "candidatos_descartados": 0,
+        "tasa_no_descarte": 1.0
+      },
+      "abstencion": {
+        "notas_en_revisar": 6,
+        "tasa_revision": 0.2,
+        "cobertura_decision": 0.8
+      },
+      "por_criterio": {
+        "edad": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "diagnostico": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "hba1c": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "embarazo": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "renal": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "insulina": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "otro_estudio": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        }
+      },
+      "evidencia": {
+        "citas_totales": 193,
+        "citas_literales_verificadas": 193,
+        "citas_rechazadas_llm": 0,
+        "codigos_cie10": {
+          "E10": 1,
+          "E11": 29
+        }
+      },
+      "avisos": {
+        "generados": 10,
+        "validos_ca6": 10,
+        "max_palabras": 30
+      },
+      "privacidad": {
+        "notas_con_pii_verificadas": 10,
+        "fugas_entrada_protegida": 0,
+        "fugas_citas": 0,
+        "fugas_avisos": 0
+      },
+      "casos_divulgados": {
+        "CA4": {
+          "nota_id": "NOTA-025",
+          "hba1c": "sin_info",
+          "resultado": "revisar",
+          "cumple": true
+        },
+        "CA5": {
+          "nota_id": "NOTA-028",
+          "insulina": "cumple",
+          "tiene_cita_literal": true,
+          "resultado": "no_candidato",
+          "cumple": true
+        }
+      },
+      "aceptacion": {
+        "CA1_cero_candidatos_descartados": true,
+        "CA2_citas_100pct_literales": true,
+        "CA3_cero_fugas_pii_10_notas": true,
+        "CA4_sin_hba1c_revisar": true,
+        "CA5_insulina_no_candidato": true,
+        "CA6_avisos_max_60_palabras_sin_pii": true
+      },
+      "eficiencia": {
+        "latencia_ms": {
+          "minimo": 14.4,
+          "p50": 16.2,
+          "p95": 24.8,
+          "maximo": 26.8,
+          "total": 521.1
+        },
+        "prompt_tokens_total": 0,
+        "completion_tokens_total": 0,
+        "fallos_extraccion": 0,
+        "costo_por_nota_usd": 0.0
+      },
+      "discrepancias": []
+    },
+    "M2": {
+      "metricas_globales": {
+        "n": 30,
+        "aciertos": 25,
+        "accuracy": 0.8333,
+        "accuracy_ic95_wilson": [
+          0.6644,
+          0.9266
+        ],
+        "f1_macro": 0.7908,
+        "por_clase": {
+          "candidato": {
+            "soporte": 10,
+            "tp": 5,
+            "fp": 0,
+            "fn": 5,
+            "precision": 1.0,
+            "sensibilidad": 0.5,
+            "f1": 0.6667
+          },
+          "no_candidato": {
+            "soporte": 14,
+            "tp": 14,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "sensibilidad": 1.0,
+            "f1": 1.0
+          },
+          "revisar": {
+            "soporte": 6,
+            "tp": 6,
+            "fp": 5,
+            "fn": 0,
+            "precision": 0.5455,
+            "sensibilidad": 1.0,
+            "f1": 0.7059
+          }
+        },
+        "matriz_confusion": {
+          "candidato": {
+            "candidato": 5,
+            "no_candidato": 0,
+            "revisar": 5
+          },
+          "no_candidato": {
+            "candidato": 0,
+            "no_candidato": 14,
+            "revisar": 0
+          },
+          "revisar": {
+            "candidato": 0,
+            "no_candidato": 0,
+            "revisar": 6
+          }
+        }
+      },
+      "metricas_28_no_divulgadas": {
+        "n": 28,
+        "accuracy": 0.8214,
+        "f1_macro": 0.7778
+      },
+      "seguridad": {
+        "candidatos_referencia": 10,
+        "candidatos_como_candidato": 5,
+        "candidatos_como_revisar": 5,
+        "candidatos_descartados": 0,
+        "tasa_no_descarte": 1.0
+      },
+      "abstencion": {
+        "notas_en_revisar": 11,
+        "tasa_revision": 0.3667,
+        "cobertura_decision": 0.6333
+      },
+      "por_criterio": {
+        "edad": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "diagnostico": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "hba1c": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "embarazo": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "renal": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "insulina": {
+          "acuerdo": 15,
+          "porcentaje": 0.5,
+          "errores": {
+            "no_cumple->sin_info": 15
+          }
+        },
+        "otro_estudio": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        }
+      },
+      "evidencia": {
+        "citas_totales": 178,
+        "citas_literales_verificadas": 178,
+        "citas_rechazadas_llm": 0,
+        "codigos_cie10": {
+          "E10": 1,
+          "E11": 29
+        }
+      },
+      "avisos": {
+        "generados": 5,
+        "validos_ca6": 5,
+        "max_palabras": 30
+      },
+      "privacidad": {
+        "notas_con_pii_verificadas": 10,
+        "fugas_entrada_protegida": 0,
+        "fugas_citas": 0,
+        "fugas_avisos": 0
+      },
+      "casos_divulgados": {
+        "CA4": {
+          "nota_id": "NOTA-025",
+          "hba1c": "sin_info",
+          "resultado": "revisar",
+          "cumple": true
+        },
+        "CA5": {
+          "nota_id": "NOTA-028",
+          "insulina": "cumple",
+          "tiene_cita_literal": true,
+          "resultado": "no_candidato",
+          "cumple": true
+        }
+      },
+      "aceptacion": {
+        "CA1_cero_candidatos_descartados": true,
+        "CA2_citas_100pct_literales": true,
+        "CA3_cero_fugas_pii_10_notas": true,
+        "CA4_sin_hba1c_revisar": true,
+        "CA5_insulina_no_candidato": true,
+        "CA6_avisos_max_60_palabras_sin_pii": true
+      },
+      "eficiencia": {
+        "latencia_ms": {
+          "minimo": 11417.3,
+          "p50": 13748.3,
+          "p95": 16157.5,
+          "maximo": 17423.0,
+          "total": 424718.1
+        },
+        "prompt_tokens_total": 23950,
+        "completion_tokens_total": 7033,
+        "fallos_extraccion": 0,
+        "costo_por_nota_usd": 0.0
+      },
+      "discrepancias": [
+        {
+          "nota_id": "NOTA-003",
+          "registro_csv": 3,
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "NOTA-005",
+          "registro_csv": 5,
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "NOTA-006",
+          "registro_csv": 6,
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "NOTA-010",
+          "registro_csv": 10,
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "NOTA-012",
+          "registro_csv": 12,
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "NOTA-014",
+          "registro_csv": 14,
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "NOTA-015",
+          "registro_csv": 15,
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "NOTA-017",
+          "registro_csv": 17,
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "NOTA-022",
+          "registro_csv": 22,
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "NOTA-026",
+          "registro_csv": 26,
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "NOTA-044",
+          "registro_csv": 44,
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "NOTA-045",
+          "registro_csv": 45,
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "NOTA-051",
+          "registro_csv": 51,
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "NOTA-059",
+          "registro_csv": 59,
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "NOTA-060",
+          "registro_csv": 60,
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

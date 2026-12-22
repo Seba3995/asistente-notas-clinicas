@@ -18,8 +18,8 @@ En caso de contradicción, preservar la especificación del protocolo y los requ
 ## Principios de ingeniería
 
 - Priorizar una solución determinista y parsimoniosa; incorporar complejidad únicamente cuando haya evidencia de su valor.
-- Mantener la lógica clínica, privacidad, extracción y decisión en `src/criterio/`, independiente de FastAPI.
-- Mantener los experimentos en `experiments/` y la API en `api/`. Reutilizar las funciones del paquete; no duplicar reglas de dominio.
+- Mantener la lógica clínica, privacidad, extracción, avisos y decisión desacoplada de FastAPI en los módulos reutilizables de `experiments/` (`_*.py`).
+- Mantener los experimentos secuenciales en `experiments/` y la API en `api/`. Reutilizar esos módulos directamente desde la API; no duplicar reglas de dominio.
 - Mantener una separación básica de rutas, contratos, coordinación y persistencia en la API. Evitar microservicios, colas, orquestadores, almacenes vectoriales y dependencias innecesarias.
 - Añadir dependencias con uv únicamente cuando sean requeridas. Mantener `pyproject.toml` y `uv.lock` coherentes.
 - Usar nombres claros, anotaciones de tipos, convenciones PEP 8, Ruff y docstrings NumPy (Parameters/Returns cuando corresponda).
