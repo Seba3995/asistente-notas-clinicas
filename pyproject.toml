@@ -5,6 +5,7 @@ description = "Prueba de concepto de apoyo a la evaluación de candidaturas para
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "es-core-news-sm",
+    "fastapi[standard]>=0.168.4",
     "huggingface-hub>=2.8.0",
     "spacy>=3.8.21",
 ]
@@ -17,6 +18,9 @@ experiments = [
 
 [tool.uv]
 default-groups = ["experiments"]
+
+[tool.fastapi]
+entrypoint = "api.main:app"
 
 [tool.uv.sources]
 es-core-news-sm = { url = "https://github.com/explosion/spacy-models/releases/download/es_core_news_sm-3.8.0/es_core_news_sm-3.8.0-py3-none-any.whl" }

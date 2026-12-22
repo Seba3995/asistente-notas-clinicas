@@ -1,0 +1,10 @@
+# Solo se despliega el servicio y su configuración declarativa.
+/*
+!/.python-version
+!/pyproject.toml
+!/uv.lock
+!/api/
+!/config/
+/config/*
+!/config/protocol.json
+!/config/business_rules.json

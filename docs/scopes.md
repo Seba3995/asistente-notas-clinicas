@@ -71,16 +71,16 @@ La decisión de adoptar una estrategia se basará en seguridad, desempeño, gene
 
 ## Alcance de la API
 
-La API será una capa delgada sobre el paquete reutilizable. Se prevé una ejecución inicialmente individual y sin procesamiento distribuido.
+La API es una capa delgada sobre la lógica de dominio de M1 (`api/dominio/`), con ejecución individual, sin estado persistente y sin procesamiento distribuido. Las rutas `POST` exigen `datos_ficticios: true`.
 
 | Método | Ruta | Propósito |
 |---|---|---|
-| GET | `/health` | Estado básico del servicio. |
-| POST | `/v1/assessments` | Recepción y procesamiento de una nota. |
-| GET | `/v1/assessments/{id}` | Consulta de resultados. |
-| POST | `/v1/assessments/{id}/review` | Registro de revisión humana. |
+| GET | `/salud` | Estado básico del servicio y método activo (`M1`). |
+| POST | `/ofuscar` | Enmascaramiento demostrativo de una nota ficticia. |
+| POST | `/evaluaciones` | Evaluación de una nota protegida con criterios, citas literales y aviso si corresponde. |
+| POST | `/revisiones` | Emisión de comprobante de la acción humana (`visto`, `acepto_evaluar` o `descarto`). |
 
-La elección del almacenamiento mínimo se realizará al implementar la API, evitando persistir la nota original. Una eventual demo pública estará limitada a datos ficticios; no autoriza el procesamiento de registros reales.
+El servicio opera sin persistencia de notas ni resultados para evitar retener texto clínico en el entorno efímero de demostración. La demo pública en FastAPI Cloud está limitada exclusivamente a datos ficticios; no autoriza el procesamiento de registros reales.
 
 ## Privacidad
 

@@ -1,4 +1,12 @@
 .env
+.env.*
+.envrc
+*.key
+*.pem
+*.p12
+*.pfx
+/.fastapicloud/
+/.uv-cache/
 /.venv/
 /models/
 /tools/

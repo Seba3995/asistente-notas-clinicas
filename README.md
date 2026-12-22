@@ -34,7 +34,7 @@ La comprensión de datos, la preparación/enmascaramiento de las 60 notas, la im
 
 ## Metodología
 
-El trabajo sigue CRISP-DM. La preparación de datos precede a la comparación de estrategias y a la evaluación reservada. La API se incorporará después de evaluar el método seleccionado.
+El trabajo sigue CRISP-DM. La preparación de datos precede a la comparación de estrategias y a la evaluación reservada. La API usa M1, el método seleccionado para la PoC.
 
 ### Abstracción del flujo general de la solución
 
@@ -86,7 +86,7 @@ Se eligió **F1 macro** como métrica principal (R8) porque pondera por igual la
 
 ### Prueba independiente de robustez clínica chilena (30 notas sintéticas)
 
-Para comprobar límites fuera de la plantilla oficial sin reajustar los métodos, se evaluaron **M0, M1 y M2 congelados** sobre 30 notas sintéticas adicionales ([notas_robustez_est01.csv](data/03_processed/notas_robustez_est01.csv), 10/10/10) adaptadas de casos reales anonimizados del **Chilean Waiting List Corpus** (Jocelyn Dunstan et al., Zenodo 7555181 [4]) con abreviaturas de APS (`Pcte`, `DM2 NIR`, `DM II IR`), faltas tipográficas, umbrales exactos, negaciones complejas, medicamentos suspendidos/planes futuros, antecedentes familiares, múltiples HbA1c históricos y contradicciones:
+Para comprobar límites fuera de la plantilla oficial sin reajustar los métodos, se evaluaron **M0, M1 y M2 congelados** sobre 30 notas sintéticas adicionales ([notas_robustez_est01.csv](data/03_processed/notas_robustez_est01.csv), 10/10/10) adaptadas de casos reales anonimizados del **Chilean Waiting List Corpus**  [4] con abreviaturas de APS (`Pcte`, `DM2 NIR`, `DM II IR`), faltas tipográficas, umbrales exactos, negaciones complejas, medicamentos suspendidos/planes futuros, antecedentes familiares, múltiples HbA1c históricos y contradicciones:
 
 - **F1 macro en estrés**: **M0 = 0,2315** (11/30) · **M1 = 0,4171** (15/30) · **M2 = 0,4549** (15/30); los tres mantuvieron **0 de 10 candidatos descartados** y **100 % de citas literales**.
 - M1 casi duplica a M0 y protege contradicciones (`2/3`), mientras M2 tolera mejor jerga/typos (`2/5`) y antecedentes familiares (`3/4`), pero falla `0/3` en contradicciones. Esto ratifica a **M1** para la PoC y demuestra empíricamente por qué la decisión clínica final siempre debe permanecer en personas. [Detalle de robustez](docs/evaluation.md#evaluación-de-robustez-lingüística-chilena-30-notas-sintéticas-independientes)
@@ -104,29 +104,38 @@ Para comprobar límites fuera de la plantilla oficial sin reajustar los métodos
 
 ## Arquitectura
 
-### Flujo propuesto de evaluación y revisión
+### Flujo de evaluación y revisión
 
-La nota original permanecerá en el centro. Una vez enmascarados los datos personales y verificado el texto, la API recibirá la versión protegida. El asistente emitirá un aviso solo si identifica a un posible candidato.
+La evaluación recibe la versión protegida de la nota. El asistente emite un aviso al identificar un posible candidato. Swagger también permite probar la ofuscación con textos e identificadores inventados.
 
 ```mermaid
 flowchart TB
     subgraph local["Procesamiento local"]
-        nota["Nota clínica"] --> control["Enmascarar datos personales<br/>y verificar el texto"]
+        direction LR
+        nota["Nota clínica"] --> control["Enmascarar datos personales y verificar texto"]
     end
-    privacidad(["Responsable de privacidad"]) -. Supervisa .-> control
-    control -->|Solo texto protegido| api
-    github["GitHub Actions"] -. Despliega .-> api
 
     subgraph nube["FastAPI Cloud"]
-        api["API de evaluación y revisión"] --> analisis["Extraer antecedentes<br/>y verificar citas"]
-        analisis --> motor["Aplicar las reglas de EST-01"]
-        motor --> resultado["Evaluación preliminar<br/>Evidencia y datos faltantes"]
-        resultado --> registro[("Registro de<br/>resultados/revisiones")]
+        direction LR
+        api["API de evaluación"] --> analisis["Extraer antecedentes y verificar citas"]
+        analisis --> motor["Aplicar reglas de EST-01"]
+        motor --> resultado["Evaluación preliminar y evidencia"]
     end
 
-    equipo(["Equipo científico<br/>Confirma la elegibilidad"]) -. Define los criterios .-> motor
-    resultado -->|Aviso de posible candidato| medico(["Médico tratante<br/>Decide si conversa<br/>con el paciente"])
-    medico -->|Respuesta vía API| registro
+    subgraph atencion["Revisión humana"]
+        direction LR
+        medico(["Médico tratante - Decide si conversa"]) -->|"Respuesta vía API"| revision["Comprobante de revisión (POST /revisiones)"]
+    end
+
+    privacidad(["Responsable de privacidad"])
+    github["GitHub Actions"]
+    equipo(["Equipo científico - Confirma elegibilidad"])
+
+    privacidad -.->|"Supervisa"| control
+    control -->|"Solo texto protegido"| api
+    github -.->|"Despliega"| api
+    equipo -.->|"Define criterios"| motor
+    resultado -->|"Aviso de posible candidato"| medico
 
     classDef actor fill:#d6f5ec,stroke:#187464,color:#143c37
     class privacidad,equipo,medico actor
@@ -137,14 +146,14 @@ flowchart TB
 | Directorio | Responsabilidad |
 |---|---|
 | `experiments/` | Módulos reutilizables de privacidad, extracción, evidencias, elegibilidad y avisos (`_*.py`), junto a los scripts secuenciales de exploración, modelado y evaluación (`01`–`06`). |
-| `api/` | Exposición de la solución mediante FastAPI, con separación de rutas, contratos, coordinación y almacenamiento, reutilizando directamente la lógica de dominio. |
+| `api/` | Rutas en `main.py`, contratos Pydantic en `contratos.py`, coordinación en `servicio.py` y lógica clínica de M1, privacidad y avisos en `dominio/`. |
 | `config/` | Configuración del protocolo y parámetros experimentales. |
 | `tests/` | Pruebas unitarias, de integración y de aceptación. |
 | `data/` | Datos de origen, transformaciones y catálogos de referencia. |
 | `reports/` | Resultados agregados y visualizaciones. |
 | `docs/` | Alcances, supuestos, privacidad y evaluación. |
 
-La API se implementará después de desarrollar y evaluar el componente de procesamiento. Se prevén un endpoint de salud, uno de evaluación de notas, uno de consulta de resultados y uno de registro de la revisión humana.
+La API procesa cada solicitud en memoria. Devuelve la evaluación y el comprobante de revisión a quien llama el servicio. Los comprobantes quedan disponibles en la respuesta para que el cliente los conserve si los necesita.
 
 ## Privacidad
 
@@ -163,8 +172,8 @@ Se contempla el uso de catálogos de la Norma Técnica N.º 231 del Ministerio d
 ## Stack tecnológico
 
 - Python 3.12.
-- Pydantic para validar el protocolo y los hallazgos de los experimentos.
-- FastAPI para la futura API.
+- Pydantic para validar el protocolo, los hallazgos y los contratos HTTP.
+- FastAPI para la API de demostración con Swagger UI.
 - uv para gestión de entorno y dependencias.
 - pytest y Ruff para pruebas y calidad del código.
 - Docker para ejecución local reproducible.
@@ -176,7 +185,27 @@ Las dependencias se incorporarán a medida que se implementen los componentes.
 
 El perfil de datos se ejecuta localmente con uv. El Dockerfile reproduce ese mismo entorno para los experimentos a partir de `uv.lock`. [Reproducir el perfil](docs/data_understanding.md#reproducir-el-perfil)
 
-La API en `api/` se incorporará después de evaluar los experimentos. Su ruta de despliegue será GitHub Actions y FastAPI Cloud.
+### API local y Swagger UI
+
+```powershell
+uv sync --locked
+uv run --locked --no-sync fastapi dev
+```
+
+Abre [Swagger UI en FastAPI Cloud](https://asistente-notas-clinicas.fastapicloud.dev/docs) o usa `http://127.0.0.1:8000/docs` al ejecutar en local. Las solicitudes `POST` usan datos ficticios y requieren `datos_ficticios` con valor `true`.
+
+| Ruta | Resultado |
+| --- | --- |
+| `GET /salud` | Estado del servicio y método M1. |
+| `POST /ofuscar` | Texto ficticio protegido o motivos de revisión local. |
+| `POST /evaluaciones` | Resultado de EST-01, siete criterios, citas literales y aviso cuando corresponde. Recibe `texto_protegido` y el código `PAC-###`. |
+| `POST /revisiones` | Comprobante de la acción `visto`, `acepto_evaluar` o `descarto`. |
+
+### GitHub Actions y FastAPI Cloud
+
+El flujo [deploy.yml](.github/workflows/deploy.yml) ejecuta las pruebas en cada pull request y despliega desde `main` tras aprobarlas. El proyecto usa `api.main:app` como punto de entrada. El paquete de FastAPI Cloud excluye los datos, experimentos, pruebas y artefactos mediante `.fastapicloudignore`.
+
+En la aplicación desplegada, Swagger UI queda visible en `/docs`. [Tokens de despliegue de FastAPI Cloud](https://fastapicloud.com/docs/advanced-features/deploy-tokens/)
 
 ## Alcances y limitaciones
 
@@ -192,4 +221,4 @@ Los alcances, supuestos, restricciones y mejoras futuras se documentan en [docs/
 
 [3] HL7 Chile, «Guía de implementación Core Chile, FHIR R4». [En línea]. Disponible en: https://hl7chile.cl/fhir/ig/clcore/
 
-[4] J. Dunstan et al., «Chilean Waiting List Corpus (CWLC)», Zenodo, 2023. [En línea]. Disponible en: https://zenodo.org/records/7555181
+[4] P. Báez, F. Villena, M. Rojas, F. Bravo-Marquez, and J. Dunstan, “The Chilean Waiting List Corpus”. Zenodo, Nov. 23, 2020. doi: 10.5281/zenodo.7555181.
