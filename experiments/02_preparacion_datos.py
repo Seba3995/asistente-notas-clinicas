@@ -74,11 +74,15 @@ def main() -> int:
     from experiments._desarrollo import CSV_PROCESADOS, cargar_particiones, guardar_procesadas
     from experiments._graficos import graficar_preparacion
     from experiments._protocolo import cargar_protocolo
+    from experiments._reglas_negocio import cargar_reglas_negocio
 
     try:
         with (ROOT / CONFIG_PATH).open("rb") as config:
             paths = tomllib.load(config)["rutas"]
-        _, _, protocolo = cargar_protocolo(ROOT, Path(paths["protocolo"]))
+        protocolo, _, traza_protocolo = cargar_protocolo(ROOT, Path(paths["protocolo"]))
+        _, traza_negocio = cargar_reglas_negocio(
+            ROOT, Path(paths["reglas_negocio"]), protocolo, Path(paths["etiquetas_evaluacion"])
+        )
         notas = cargar_particiones(ROOT / paths["notas"], ROOT / paths["etiquetas_evaluacion"])
         particiones = {}
         for nombre, filas in notas.items():
@@ -103,7 +107,8 @@ def main() -> int:
                 "sha256_enmascarador": sha256(
                     (ROOT / "experiments/_enmascaramiento.py").read_bytes()
                 ).hexdigest(),
-                "protocolo": protocolo,
+                "protocolo": traza_protocolo,
+                "reglas_negocio": traza_negocio,
                 "particiones": particiones,
             },
         )
@@ -111,7 +116,7 @@ def main() -> int:
         graficar_preparacion(resumen, figure)
     except (OSError, ValueError, TypeError, KeyError, csv.Error):
         print(
-            "No se pudo completar la preparación. Revise el protocolo, los CSV y las rutas.",
+            "No se pudo completar la preparación. Revise el protocolo, las reglas y los CSV.",
             file=sys.stderr,
         )
         return 1

@@ -1,6 +1,7 @@
 # Las rutas son relativas a la raíz del repositorio.
 [rutas]
 protocolo = "config/protocol.json"
+reglas_negocio = "config/business_rules.json"
 notas = "data/01_raw/notas_clinicas.csv"
 etiquetas_evaluacion = "data/01_raw/etiquetas.csv"
 intermedios = "data/02_interim"

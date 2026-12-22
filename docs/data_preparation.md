@@ -21,6 +21,33 @@ El protocolo original de EST-01 es la fuente de verdad. Sus criterios, umbrales 
 
 El ETL verifica la huella del protocolo original y registra la versión, las huellas de ambos archivos y las fechas de corte. Si cambia el documento fuente, se revisa y versiona la formalización antes de preparar otra corrida. La incorporación semiautomática de nuevos protocolos queda para una extensión futura.
 
+## Reglas de negocio compartidas
+
+[business_rules.json](../config/business_rules.json) registra las ocho reglas del Problema 3 y vincula cada criterio de aceptación, de CA1 a CA7, con las reglas que comprueba. Pydantic valida el catálogo y su vínculo con la versión de EST-01. La preparación guarda su versión y huella en la auditoría. M0 comprueba esa huella antes de procesar notas y el mismo contrato se aplica a M1–M3.
+
+| Regla | Qué fija | Componente que la aplica |
+| --- | --- | --- |
+| R1 | Protocolo versionado con tres inclusiones, cuatro exclusiones y fecha de referencia. | Preparación y motor de elegibilidad |
+| R2–R3 | Estado por criterio, evidencia cuando existe y cotejo literal con la nota original. | Extractor, motor de elegibilidad y verificación local |
+| R4–R5 | Clasificación global, revisión ante datos insuficientes y cero descartes de candidatos etiquetados. | Motor de elegibilidad y evaluación reservada |
+| R6 | Enmascarar nombres, teléfonos, correos y RUT antes de extraer. Proteger las salidas y los envíos externos. Derivar identificadores dudosos a revisión local. | Preparación, salidas y evaluación de privacidad |
+| R7 | Aviso al tratante de hasta 60 palabras, identificación solo mediante `PAC-###` y criterios cumplidos y pendientes. Registrar si el médico vio, aceptó evaluar o descartó el aviso. El equipo científico confirma la elegibilidad. | Generación del aviso y registro de acciones |
+| R8 | Evaluación de las 30 notas etiquetadas frente a M0 con F1 macro. Informar el costo por nota si se usa un servicio pagado. | Evaluación final y README |
+
+Cada extractor entrega un objeto Pydantic `Hallazgos`. Para cada criterio puede entregar varios hallazgos, cada uno con `valor` e `intervalo` de evidencia. Una lista vacía indica que no se encontró evidencia. El motor compartido aplica los umbrales de `protocol.json` a esos valores.
+
+| Tipo | Campo en `Hallazgos` | Valor extraído | Regla del protocolo |
+| --- | --- | --- | --- |
+| Inclusión | `edad` | Edad entera en años | De 40 a 75 años, inclusive. |
+| Inclusión | `diagnostico` | Antigüedad en años o rango de fechas de diagnóstico de diabetes tipo 2 | Al menos un año de antigüedad a la fecha de referencia. |
+| Inclusión | `hba1c` | Porcentaje numérico | De 7,5 % a 10,0 %, inclusive. |
+| Exclusión | `embarazo` | Booleano a partir de evidencia explícita | Embarazo confirmado. El criterio no aplica con sexo biológico código `1` o edad mayor de 50 años. |
+| Exclusión | `renal` | VFG numérica en mL/min | VFG menor a 30 mL/min. |
+| Exclusión | `insulina` | Booleano a partir de evidencia explícita | Uso actual de insulina. |
+| Exclusión | `otro_estudio` | Tipo de participación y, cuando consta, meses o rango de fechas | Participación en los últimos seis meses desde la fecha de referencia. |
+
+La preparación valida la estructura del catálogo. El cumplimiento de CA1–CA7 se comprueba al ejecutar las pruebas de aceptación, incluidas las del aviso y la evaluación reservada.
+
 ## Resultado de la preparación
 
 | Partición | Notas de origen | Preparadas sin máscaras | Preparadas con máscaras | Revisión local |

@@ -1,0 +1,95 @@
+{
+  "version": "1.0.0",
+  "fuente": "Problema 3 · Estudios clínicos: aviso al médico de un posible candidato",
+  "metodos": ["M0", "M1", "M2", "M3"],
+  "reglas": {
+    "R1": {
+      "estudio_id": "EST-01",
+      "version_protocolo": "1.0.0"
+    },
+    "R2": {
+      "evaluar_cada_criterio": true,
+      "estados_segun_protocolo": true,
+      "exigir_cita_si_hay_evidencia_textual": true
+    },
+    "R3": {
+      "cotejar_citas_con_nota_original": true,
+      "cita_inventada_o_alterada": "error_grave"
+    },
+    "R4": {
+      "todas_inclusiones_y_ninguna_exclusion": "candidato",
+      "inclusion_incumplida_o_exclusion_confirmada": "no_candidato",
+      "informacion_insuficiente_sin_motivo_de_descarte": "revisar"
+    },
+    "R5": {
+      "resultado_ante_duda_sin_motivo_de_descarte": "revisar",
+      "max_candidatos_etiquetados_descartados": 0
+    },
+    "R6": {
+      "datos_a_enmascarar": ["nombre", "telefono", "correo", "rut"],
+      "enmascarar_antes_de_extraer": true,
+      "permitir_datos_personales_en_salidas": false,
+      "permitir_datos_personales_en_envio_externo": false,
+      "identificador_dudoso": "revision_local"
+    },
+    "R7": {
+      "resultado_que_activa_aviso": "candidato",
+      "destinatario": "medico_tratante",
+      "max_palabras": 60,
+      "identificador_en_aviso": "solo_codigo_paciente",
+      "patron_codigo_paciente": "^PAC-[0-9]{3}$",
+      "incluir_criterios_cumplidos_y_pendientes": true,
+      "contactar_paciente": false,
+      "acciones_a_registrar": ["visto", "acepto_evaluar", "descarto"],
+      "confirma_elegibilidad": "equipo_cientifico"
+    },
+    "R8": {
+      "etiquetas": "data/01_raw/etiquetas.csv",
+      "clave": "nota_id",
+      "notas_etiquetadas": 30,
+      "etiquetas_en_inferencia": false,
+      "metrica": "f1_macro",
+      "justificacion_metrica": "Da el mismo peso a candidato, no candidato y revisar.",
+      "referencia_comparativa": "M0",
+      "admite_modelo_local_o_simulado": true,
+      "informar_costo_por_nota_si_hay_pago": true
+    }
+  },
+  "aceptacion": {
+    "CA1": {
+      "reglas": ["R5", "R8"],
+      "caso": "Evaluación de las 30 notas etiquetadas, con 10 candidatos, 14 no candidatos y 6 casos para revisión.",
+      "comprobacion": "Ningún candidato de referencia recibe no_candidato."
+    },
+    "CA2": {
+      "reglas": ["R2", "R3"],
+      "caso": "Todas las citas generadas.",
+      "comprobacion": "Cada cita coincide literalmente con su nota original y respalda el criterio."
+    },
+    "CA3": {
+      "reglas": ["R6"],
+      "caso": "Las 10 notas con datos personales ficticios.",
+      "comprobacion": "Ningún dato personal aparece en la salida ni en lo enviado a un modelo externo."
+    },
+    "CA4": {
+      "reglas": ["R1", "R2", "R4", "R5"],
+      "caso": "Ejemplo de aceptación con HbA1c ausente.",
+      "comprobacion": "HbA1c queda como sin_info y el resultado es revisar."
+    },
+    "CA5": {
+      "reglas": ["R1", "R2", "R3", "R4"],
+      "caso": "Ejemplo de aceptación con uso de insulina.",
+      "comprobacion": "Insulina queda como cumple con su cita literal y el resultado es no_candidato."
+    },
+    "CA6": {
+      "reglas": ["R6", "R7"],
+      "caso": "Cada aviso generado para el médico tratante.",
+      "comprobacion": "El aviso tiene como máximo 60 palabras y está libre de datos personales."
+    },
+    "CA7": {
+      "reglas": ["R8"],
+      "caso": "README de la evaluación final.",
+      "comprobacion": "Presenta la métrica del asistente, la de M0 y tres errores explicados."
+    }
+  }
+}
