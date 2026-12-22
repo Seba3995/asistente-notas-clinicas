@@ -1,5 +1,6 @@
 .env
 /.venv/
-__pycache__/
+/models/
+/tools/
 __pycache__/
 /docs/roi_okr.md

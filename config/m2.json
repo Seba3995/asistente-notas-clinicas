@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "modelo": "Qwen3-4B-Instruct-2507",
+  "repo_hf": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+  "revision_hf": "a06e946bb6b655725eafa393f4a9745d460374c9",
+  "archivo_gguf": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "cuantizacion": "Q4_K_M",
+  "contexto_tokens": 4096,
+  "temperature": 0.0,
+  "seed": 42,
+  "max_tokens": 1024,
+  "timeout_segundos": 120.0,
+  "reintentos": 1,
+  "url_servidor_por_defecto": "http://127.0.0.1:8080"
+}

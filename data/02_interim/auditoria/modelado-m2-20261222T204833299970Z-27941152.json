@@ -1,0 +1,1871 @@
+{
+  "etapa": "modelado-m2",
+  "ejecutado_utc": "2026-12-22T20:48:33.299970+00:00",
+  "metodo": "M2",
+  "particion": "desarrollo",
+  "preparacion": "data/02_interim/auditoria/preparacion-20261222T183920321308Z-3234164c.json",
+  "llm": {
+    "version": "1.0.0",
+    "configuracion": "config/m2.json",
+    "sha256_configuracion": "14d59c13d32eebdd5d8fc0e20006bb9aa464ea031fa4d3227df159975af8f1b9",
+    "sha256_prompt": "3df82199d91f6e98eeab287a7744dd28fa4139a00d906161e6bb088d0efb846e",
+    "modelo": "Qwen3-4B-Instruct-2507",
+    "repo_hf": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+    "revision_hf": "a06e946bb6b655725eafa393f4a9745d460374c9",
+    "archivo_gguf": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "cuantizacion": "Q4_K_M",
+    "contexto_tokens": 4096,
+    "temperature": 0.0,
+    "seed": 42,
+    "max_tokens": 1024,
+    "reintentos": 1,
+    "servidor_url": "http://127.0.0.1:8080",
+    "servidor_salud": {
+      "status": "ok"
+    },
+    "sha256_modelo_gguf": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+  },
+  "csv_procesado": {
+    "ruta": "data/03_processed/notas_desarrollo.csv",
+    "sha256": "ef4ff1e4b01e6f38c775d64bec0088f3708bb7287cc0e8a325e0e0a589564c74"
+  },
+  "sha256_fuentes": {
+    "data/01_raw/notas_clinicas.csv": "66820543a730d5d15b6eb99ee32b05ff32adb398699219b7e0dbfca2db15c25c",
+    "data/01_raw/etiquetas.csv": "0a1d52e7dd3af0be781fa5aebb1b2a81a23cdfbed7c6cbc9190658176af4b9c2"
+  },
+  "sha256_configuracion": "37e3f9457278cf427440f634b4dfa5eaa513bdd08c721df1b44fa27ca72ab54c",
+  "sha256_enmascarador": "674c0ad322e490e9f87c5a9735e0164060e9c7c7cbb170eaaaa63c37905f9c4f",
+  "protocolo": {
+    "estudio_id": "EST-01",
+    "version": "1.0.0",
+    "fecha_referencia": "2026-12-16",
+    "limite_diagnostico": "2025-12-16",
+    "inicio_ventana_otro_estudio": "2026-06-16",
+    "configuracion": "config/protocol.json",
+    "sha256_configuracion": "d8481068ee3ea567bf13e4e5877c6ef0241e55065e34661fc4db4537c8c3ebf5",
+    "fuente": "data/01_raw/criterios_EST-01.md",
+    "sha256_fuente": "e83623648fb238505e8142fbdc527342d7ee51235b6572319ad8591233c8aabb"
+  },
+  "reglas_negocio": {
+    "version": "1.0.0",
+    "configuracion": "config/business_rules.json",
+    "sha256_configuracion": "efb5bd36445a85f99ba0cfd4920b641eaa026de1a366c8a63708ed1c733ec9fe",
+    "fuente": "Problema 3 · Estudios clínicos: aviso al médico de un posible candidato",
+    "metodos": [
+      "M0",
+      "M1",
+      "M2",
+      "M3"
+    ],
+    "reglas": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+    ],
+    "aceptacion": [
+      "CA1",
+      "CA2",
+      "CA3",
+      "CA4",
+      "CA5",
+      "CA6",
+      "CA7"
+    ]
+  },
+  "sha256_protocolo": "d8481068ee3ea567bf13e4e5877c6ef0241e55065e34661fc4db4537c8c3ebf5",
+  "sha256_codigo_m2": {
+    "experiments/05_modelado_m2.py": "82f67332f3b5a916e358264146b03ae8bb2385f8ad6bca2a571e56ba7a3b8bdb",
+    "experiments/_m2.py": "76002873a949c3daf129faf6726819919e87b9c0106596d1597f1f71c850f8cd",
+    "experiments/_protocolo.py": "1911faa9e9badf865af0084e7457873ac68aac991c20eb0f48f44adb70f20ba8",
+    "experiments/_elegibilidad.py": "295cadfebf7d22b0d8177634f97b3db5ca116c51a46a3fc48db2455996d13e69",
+    "experiments/_reglas_negocio.py": "00b2d8bdcc7e769b976cf646dedf70c86ae1527a3c42d0e7208125c5329c76d3"
+  },
+  "resumen": {
+    "notas_de_desarrollo": 30,
+    "notas_procesadas": 30,
+    "decisiones": {
+      "candidato": 3,
+      "no_candidato": 14,
+      "revisar": 13,
+      "revision_local": 0
+    },
+    "estados_por_criterio": {
+      "edad": {
+        "cumple": 27,
+        "no_cumple": 3,
+        "sin_info": 0,
+        "no_aplica": 0
+      },
+      "diagnostico": {
+        "cumple": 26,
+        "no_cumple": 3,
+        "sin_info": 1,
+        "no_aplica": 0
+      },
+      "hba1c": {
+        "cumple": 27,
+        "no_cumple": 2,
+        "sin_info": 1,
+        "no_aplica": 0
+      },
+      "embarazo": {
+        "cumple": 1,
+        "no_cumple": 7,
+        "sin_info": 1,
+        "no_aplica": 21
+      },
+      "renal": {
+        "cumple": 2,
+        "no_cumple": 27,
+        "sin_info": 1,
+        "no_aplica": 0
+      },
+      "insulina": {
+        "cumple": 2,
+        "no_cumple": 8,
+        "sin_info": 20,
+        "no_aplica": 0
+      },
+      "otro_estudio": {
+        "cumple": 2,
+        "no_cumple": 27,
+        "sin_info": 1,
+        "no_aplica": 0
+      }
+    },
+    "citas_verificadas_por_criterio": {
+      "edad": 30,
+      "diagnostico": 30,
+      "hba1c": 29,
+      "embarazo": 17,
+      "renal": 29,
+      "insulina": 10,
+      "otro_estudio": 29
+    },
+    "citas_rechazadas_por_criterio": {},
+    "codigos_cie10_diagnostico": {
+      "E10": 1,
+      "E11": 29
+    },
+    "fallos_extraccion": 0,
+    "reintentos_usados": 0,
+    "latencia_ms": {
+      "minimo": 11964.9,
+      "p50": 13244.2,
+      "p95": 16253.3,
+      "maximo": 17030.6,
+      "total": 416606.6
+    },
+    "tokens": {
+      "prompt_total": 23993,
+      "completion_total": 7003,
+      "promedio_completion_por_nota": 233.4
+    },
+    "costo_estimado_usd": 0.0
+  },
+  "traza": [
+    {
+      "registro_csv": 1,
+      "resultado": "revisar",
+      "latencia_ms": 12858.7,
+      "prompt_tokens": 791,
+      "completion_tokens": 219,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            48,
+            74
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            145
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            190,
+            201
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            265,
+            287
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "metadato": "sexo_biologico_codigo"
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            402,
+            441
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 2,
+      "resultado": "revisar",
+      "latencia_ms": 14018.0,
+      "prompt_tokens": 795,
+      "completion_tokens": 243,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            48,
+            73
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            89,
+            148
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            193,
+            204
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            269,
+            291
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "intervalo_evidencia": [
+            48,
+            73
+          ]
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            406,
+            458
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 4,
+      "resultado": "no_candidato",
+      "latencia_ms": 12988.4,
+      "prompt_tokens": 793,
+      "completion_tokens": 220,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            76
+          ]
+        },
+        "diagnostico": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            91,
+            148
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            193,
+            204
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            269,
+            291
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "metadato": "sexo_biologico_codigo"
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            406,
+            445
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 7,
+      "resultado": "revisar",
+      "latencia_ms": 14080.0,
+      "prompt_tokens": 805,
+      "completion_tokens": 242,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            75
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            91,
+            150
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            195,
+            206
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            271,
+            293
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "metadato": "sexo_biologico_codigo"
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            410,
+            462
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 8,
+      "resultado": "no_candidato",
+      "latencia_ms": 13235.1,
+      "prompt_tokens": 794,
+      "completion_tokens": 221,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            75
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            144
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            189,
+            201
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            265,
+            287
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "intervalo_evidencia": [
+            49,
+            75
+          ]
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            402,
+            441
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 11,
+      "resultado": "revisar",
+      "latencia_ms": 13253.4,
+      "prompt_tokens": 794,
+      "completion_tokens": 221,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            48,
+            74
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            145
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            190,
+            201
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            266,
+            289
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "metadato": "sexo_biologico_codigo"
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            404,
+            443
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 13,
+      "resultado": "revisar",
+      "latencia_ms": 13935.5,
+      "prompt_tokens": 789,
+      "completion_tokens": 238,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            74
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            149
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            194,
+            205
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            269,
+            291
+          ]
+        },
+        "embarazo": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            406,
+            431
+          ]
+        },
+        "insulina": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            392,
+            404
+          ]
+        },
+        "otro_estudio": {
+          "estado": "sin_info"
+        }
+      }
+    },
+    {
+      "registro_csv": 16,
+      "resultado": "no_candidato",
+      "latencia_ms": 16253.3,
+      "prompt_tokens": 816,
+      "completion_tokens": 277,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            75
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            147
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            192,
+            203
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            268,
+            291
+          ]
+        },
+        "embarazo": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            399,
+            425
+          ]
+        },
+        "insulina": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            339,
+            373
+          ]
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            426,
+            466
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 18,
+      "resultado": "no_candidato",
+      "latencia_ms": 13051.1,
+      "prompt_tokens": 803,
+      "completion_tokens": 217,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            74
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            144
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            189,
+            200
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            265,
+            287
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "intervalo_evidencia": [
+            49,
+            74
+          ]
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            404,
+            443
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 23,
+      "resultado": "candidato",
+      "latencia_ms": 17030.6,
+      "prompt_tokens": 803,
+      "completion_tokens": 292,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            74
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            150
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            195,
+            206
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            271,
+            293
+          ]
+        },
+        "embarazo": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            408,
+            433
+          ]
+        },
+        "insulina": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            394,
+            406
+          ]
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            435,
+            487
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 29,
+      "resultado": "candidato",
+      "latencia_ms": 15891.8,
+      "prompt_tokens": 807,
+      "completion_tokens": 271,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            48,
+            73
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            89,
+            149
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            194,
+            205
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            270,
+            293
+          ]
+        },
+        "embarazo": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            410,
+            435
+          ]
+        },
+        "insulina": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            393,
+            408
+          ]
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            437,
+            476
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 30,
+      "resultado": "no_candidato",
+      "latencia_ms": 14502.4,
+      "prompt_tokens": 819,
+      "completion_tokens": 244,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            75
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            91,
+            146
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            191,
+            202
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            267,
+            290
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "metadato": "sexo_biologico_codigo"
+        },
+        "insulina": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            391,
+            403
+          ]
+        },
+        "otro_estudio": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            405,
+            447
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 31,
+      "resultado": "revisar",
+      "latencia_ms": 13062.3,
+      "prompt_tokens": 795,
+      "completion_tokens": 219,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            75
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            91,
+            150
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            195,
+            206
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            271,
+            293
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "metadato": "sexo_biologico_codigo"
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            408,
+            447
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 33,
+      "resultado": "no_candidato",
+      "latencia_ms": 12917.8,
+      "prompt_tokens": 794,
+      "completion_tokens": 213,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            48,
+            73
+          ]
+        },
+        "diagnostico": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            89,
+            124
+          ],
+          "codigo_cie10": "E10"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            169,
+            180
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            245,
+            267
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "intervalo_evidencia": [
+            48,
+            73
+          ]
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            384,
+            423
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 34,
+      "resultado": "no_candidato",
+      "latencia_ms": 14616.1,
+      "prompt_tokens": 790,
+      "completion_tokens": 250,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            48,
+            73
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            89,
+            144
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            189,
+            200
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            265,
+            287
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "intervalo_evidencia": [
+            48,
+            73
+          ]
+        },
+        "insulina": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            336,
+            367
+          ]
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            393,
+            432
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 36,
+      "resultado": "revisar",
+      "latencia_ms": 11964.9,
+      "prompt_tokens": 794,
+      "completion_tokens": 191,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            75
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            149
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            194,
+            205
+          ]
+        },
+        "renal": {
+          "estado": "sin_info"
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "intervalo_evidencia": [
+            49,
+            75
+          ]
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            348,
+            387
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 37,
+      "resultado": "no_candidato",
+      "latencia_ms": 16026.7,
+      "prompt_tokens": 812,
+      "completion_tokens": 271,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            49,
+            74
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            147
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            192,
+            203
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            268,
+            291
+          ]
+        },
+        "embarazo": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            408,
+            433
+          ]
+        },
+        "insulina": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            391,
+            406
+          ]
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            435,
+            474
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 39,
+      "resultado": "revisar",
+      "latencia_ms": 14152.6,
+      "prompt_tokens": 809,
+      "completion_tokens": 235,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            74
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            145
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "sin_info"
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            283,
+            305
+          ]
+        },
+        "embarazo": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            422,
+            447
+          ]
+        },
+        "insulina": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            405,
+            420
+          ]
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            449,
+            488
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 40,
+      "resultado": "candidato",
+      "latencia_ms": 15673.8,
+      "prompt_tokens": 774,
+      "completion_tokens": 271,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            74
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            145
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            190,
+            201
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            265,
+            287
+          ]
+        },
+        "embarazo": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            289,
+            314
+          ]
+        },
+        "insulina": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            453,
+            501
+          ]
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            316,
+            355
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 41,
+      "resultado": "revisar",
+      "latencia_ms": 13397.9,
+      "prompt_tokens": 820,
+      "completion_tokens": 219,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            75
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            91,
+            146
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            191,
+            202
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            266,
+            288
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "metadato": "sexo_biologico_codigo"
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            405,
+            444
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 42,
+      "resultado": "no_candidato",
+      "latencia_ms": 15979.8,
+      "prompt_tokens": 809,
+      "completion_tokens": 272,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            48,
+            73
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            89,
+            146
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            191,
+            202
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            267,
+            289
+          ]
+        },
+        "embarazo": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            406,
+            434
+          ]
+        },
+        "insulina": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            389,
+            404
+          ]
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            436,
+            475
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 43,
+      "resultado": "revisar",
+      "latencia_ms": 13213.7,
+      "prompt_tokens": 793,
+      "completion_tokens": 221,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            74
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            145
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            190,
+            201
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            265,
+            288
+          ]
+        },
+        "embarazo": {
+          "estado": "sin_info"
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            403,
+            442
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 46,
+      "resultado": "no_candidato",
+      "latencia_ms": 13050.8,
+      "prompt_tokens": 814,
+      "completion_tokens": 218,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            48,
+            74
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            145
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            190,
+            201
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            266,
+            288
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "metadato": "sexo_biologico_codigo"
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            405,
+            447
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 48,
+      "resultado": "no_candidato",
+      "latencia_ms": 12878.4,
+      "prompt_tokens": 788,
+      "completion_tokens": 219,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            74
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            147
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            192,
+            203
+          ]
+        },
+        "renal": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            267,
+            289
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "intervalo_evidencia": [
+            49,
+            74
+          ]
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            404,
+            443
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 50,
+      "resultado": "no_candidato",
+      "latencia_ms": 13101.8,
+      "prompt_tokens": 817,
+      "completion_tokens": 218,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            75
+          ]
+        },
+        "diagnostico": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            91,
+            151
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            196,
+            207
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            272,
+            294
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "metadato": "sexo_biologico_codigo"
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            409,
+            448
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 53,
+      "resultado": "no_candidato",
+      "latencia_ms": 13123.9,
+      "prompt_tokens": 798,
+      "completion_tokens": 218,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            75
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            91,
+            145
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            190,
+            201
+          ]
+        },
+        "renal": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            266,
+            288
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "metadato": "sexo_biologico_codigo"
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            405,
+            444
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 54,
+      "resultado": "no_candidato",
+      "latencia_ms": 13223.1,
+      "prompt_tokens": 798,
+      "completion_tokens": 218,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            49,
+            75
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            146
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            191,
+            202
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            266,
+            288
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "intervalo_evidencia": [
+            49,
+            75
+          ]
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            405,
+            444
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 56,
+      "resultado": "revisar",
+      "latencia_ms": 13220.6,
+      "prompt_tokens": 794,
+      "completion_tokens": 219,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            75
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            91,
+            147
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            192,
+            203
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            268,
+            291
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "metadato": "sexo_biologico_codigo"
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            406,
+            445
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 57,
+      "resultado": "revisar",
+      "latencia_ms": 13359.5,
+      "prompt_tokens": 794,
+      "completion_tokens": 219,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            49,
+            74
+          ]
+        },
+        "diagnostico": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            90,
+            145
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            190,
+            201
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            266,
+            288
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "intervalo_evidencia": [
+            49,
+            74
+          ]
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            405,
+            444
+          ]
+        }
+      }
+    },
+    {
+      "registro_csv": 58,
+      "resultado": "revisar",
+      "latencia_ms": 12544.4,
+      "prompt_tokens": 791,
+      "completion_tokens": 207,
+      "intentos": 1,
+      "citas_rechazadas": 0,
+      "criterios": {
+        "edad": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            48,
+            74
+          ]
+        },
+        "diagnostico": {
+          "estado": "sin_info",
+          "intervalo_evidencia": [
+            90,
+            114
+          ],
+          "codigo_cie10": "E11"
+        },
+        "hba1c": {
+          "estado": "cumple",
+          "intervalo_evidencia": [
+            178,
+            189
+          ]
+        },
+        "renal": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            254,
+            276
+          ]
+        },
+        "embarazo": {
+          "estado": "no_aplica",
+          "metadato": "sexo_biologico_codigo"
+        },
+        "insulina": {
+          "estado": "sin_info"
+        },
+        "otro_estudio": {
+          "estado": "no_cumple",
+          "intervalo_evidencia": [
+            391,
+            430
+          ]
+        }
+      }
+    }
+  ]
+}

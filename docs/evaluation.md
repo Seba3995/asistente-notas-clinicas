@@ -87,3 +87,37 @@ uv run --locked python -m unittest discover -s tests
 ```
 
 Cada ejecución guarda en `data/02_interim/auditoria/modelado-m1-*.json` la versión de spaCy y del modelo `es_core_news_sm`, los estados, los códigos CIE-10, los intervalos verificados y las huellas de los insumos y el código.
+
+## M2 en desarrollo
+
+M2 extrae hechos estructurados mediante el modelo local cuantizado `Qwen3-4B-Instruct-2507` (`unsloth/Qwen3-4B-Instruct-2507-GGUF`, `Q4_K_M`, contexto de 4096 tokens, `temperature = 0.0`, `seed = 42`, sin entrenamiento adicional ni fine-tuning), fijado por revisión en [config/m2.json](../config/m2.json). `llama-server` impone el esquema Pydantic `HallazgosLLM` mediante gramática JSON Schema nativa con las siete claves obligatorias. Una capa determinista verifica que cada cita aparezca literalmente en el texto protegido sin tocar máscaras, convierte las fechas al contrato común `Hallazgos` y delega las decisiones al motor compartido. Ante un error de parseo o timeout realiza un reintento y, si persiste, degrada de forma conservadora a `revisar`.
+
+| Resultado de M2 | Notas de desarrollo |
+| --- | ---: |
+| Posible candidato | 3 |
+| No candidato | 14 |
+| Revisar por información clínica | 13 |
+| Revisión local por privacidad | 0 |
+
+En las 30 notas de desarrollo ejecutadas localmente con `llama-server` sobre Vulkan (AMD Radeon RX 580), M2 registró **0 fallos de extracción**, **0 reintentos**, **0 citas rechazadas por literalidad**, costo de servicio externo de **0,00 USD**, mediana de latencia **p50 = 13,2 s/nota** (**p95 = 16,3 s/nota**, total **416,6 s**) y **7.003 tokens de salida** (233,4 por nota). Codificó los 30 diagnósticos en CIE-10 (`E11`: 29, `E10`: 1) y coincidió con M1 en seis de siete criterios (`edad`, `diagnostico`, `hba1c`, `embarazo`, `renal` y `otro_estudio`). En `insulina` dejó 20 notas como `sin_info` (reduciendo la cobertura de decisión a 17 de 30) y, en una nota sin mención de insulina (registro 40), devolvió una cita literal pero no pertinente (*«Paciente refiere buena adherencia al tratamiento»*) como respaldo de `no_cumple`. Ese hallazgo evidencia la diferencia entre literalidad y pertinencia clínica y justifica explorar el enfoque híbrido selectivo (M3).
+
+![Decisiones de M2 en las 30 notas de desarrollo](../reports/05_modelado_m2.png)
+
+Para reproducir la corrida localmente con `llama-server` (Vulkan o CPU) o mediante la configuración estándar en [docker-compose.yml](../docker-compose.yml):
+
+```powershell
+# Descargar el GGUF fijado en models/ (solo la primera vez)
+uv run --locked python -c "from pathlib import Path; from experiments._m2 import asegurar_modelo_gguf, cargar_config_m2; cfg, _ = cargar_config_m2(Path('.'), Path('config/m2.json')); print(asegurar_modelo_gguf(Path('.'), cfg))"
+
+# Opción A: servidor estándar reproducible en Docker (CPU)
+docker compose up -d llama-server
+
+# Opción B: servidor nativo local con aceleración Vulkan (mismo puerto 127.0.0.1:8080)
+.\tools\llama-cpp\llama-server.exe --model models\Qwen3-4B-Instruct-2507-Q4_K_M.gguf --host 127.0.0.1 --port 8080 --ctx-size 4096 --jinja --parallel 1 -ngl 99
+
+# Ejecutar M2 sobre desarrollo y pruebas unitarias (las pruebas usan cliente simulado)
+uv run --locked python -m experiments.05_modelado_m2
+uv run --locked python -m unittest discover -s tests
+```
+
+Cada ejecución guarda en `data/02_interim/auditoria/modelado-m2-*.json` las huellas de `config/m2.json`, del prompt del sistema y del GGUF, junto a los estados, códigos CIE-10, intervalos verificados, citas rechazadas, tokens y percentiles de latencia.

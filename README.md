@@ -34,7 +34,7 @@ El problema y los criterios de aceptación están definidos. La comprensión de 
 
 La preparación local aplica el mismo enmascaramiento a las 60 notas y guarda dos CSV protegidos de 30 filas, uno por partición. Las señales de identificación sin resolver se derivan a revisión local. [Preparación de datos](docs/data_preparation.md)
 
-M0 y M1 ya se ejecutan sobre las 30 notas ofuscadas de desarrollo. Las corridas registran decisiones, códigos CIE-10 e intervalos verificados de evidencia. La evaluación con etiquetas sigue pendiente. [Línea base M0](docs/evaluation.md#m0-en-desarrollo) · [NLP clínico M1](docs/evaluation.md#m1-en-desarrollo)
+M0, M1 y M2 ya se ejecutan sobre las 30 notas ofuscadas de desarrollo. Las corridas registran decisiones, códigos CIE-10, telemetría e intervalos verificados de evidencia. La evaluación con etiquetas sigue pendiente. [Línea base M0](docs/evaluation.md#m0-en-desarrollo) · [NLP clínico M1](docs/evaluation.md#m1-en-desarrollo) · [LLM local M2](docs/evaluation.md#m2-en-desarrollo)
 
 ## Metodología
 
@@ -70,7 +70,7 @@ La evaluación considerará:
 - Robustez ante variaciones lingüísticas.
 - Latencia, consumo de recursos y costo computacional.
 
-Las figuras muestran el reparto y la longitud de las notas de desarrollo, el resultado del enmascaramiento por partición y las decisiones de M0 y M1 en desarrollo. [Comprensión](reports/01_comprension_datos.png) · [Preparación](reports/02_preparacion_datos.png) · [M0](reports/03_modelado_m0.png) · [M1](reports/04_modelado_m1.png)
+Las figuras muestran el reparto y la longitud de las notas de desarrollo, el resultado del enmascaramiento por partición y las decisiones de M0, M1 y M2 en desarrollo. [Comprensión](reports/01_comprension_datos.png) · [Preparación](reports/02_preparacion_datos.png) · [M0](reports/03_modelado_m0.png) · [M1](reports/04_modelado_m1.png) · [M2](reports/05_modelado_m2.png)
 
 El README final incorporará la comparación cuantitativa con la línea base, tres errores explicados, las decisiones metodológicas y los costos observados. [Diseño de evaluación](docs/evaluation.md)
 
