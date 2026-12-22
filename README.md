@@ -32,13 +32,19 @@ De las 60 notas ficticias, 30 tienen una clasificación de referencia. Sobre esa
 
 El problema y los criterios de aceptación están definidos. La comprensión de datos de EST-01 cuenta con un perfil reproducible y documenta qué se debe preservar durante la preparación. [Comprensión de los datos](docs/data_understanding.md)
 
-La preparación local enmascara los identificadores antes de la extracción. Cuando una señal queda sin resolver, deriva la nota a revisión local. La primera verificación usa las 30 notas de desarrollo. [Preparación de datos](docs/data_preparation.md)
+La preparación local aplica el mismo enmascaramiento a las 60 notas y guarda dos CSV protegidos de 30 filas, uno por partición. Las señales de identificación sin resolver se derivan a revisión local. [Preparación de datos](docs/data_preparation.md)
 
-La preparación local enmascara los identificadores antes de la extracción. Cuando una señal queda sin resolver, deriva la nota a revisión local. La primera verificación usa las 30 notas de desarrollo. [Preparación de datos](docs/data_preparation.md)
+M0 ya se ejecuta sobre las 30 notas ofuscadas de desarrollo. La corrida registra las decisiones y los intervalos verificados de evidencia. La evaluación con etiquetas sigue pendiente. [Línea base M0](docs/evaluation.md#m0-en-desarrollo)
 
 ## Metodología
 
 El trabajo sigue CRISP-DM. La preparación de datos precede a la comparación de estrategias y a la evaluación reservada. La API se incorporará después de evaluar el método seleccionado.
+
+### Abstracción del flujo general de la solución
+
+![Flujo general de la solución. Las notas ofuscadas y las reglas del estudio alimentan los métodos M0 a M3. La evaluación comparativa orienta la selección del método para la API y las siguientes iteraciones.](docs/flujo_general.png)
+
+La retroalimentación del diagrama corresponde a corridas de desarrollo y análisis posteriores a la evaluación. La primera comparación reservada se ejecuta con las reglas de cada método ya fijadas.
 
 | Método | Enfoque |
 |---|---|
@@ -47,7 +53,7 @@ El trabajo sigue CRISP-DM. La preparación de datos precede a la comparación de
 | M2 | Extracción estructurada mediante un modelo de lenguaje local, preferentemente cuantizado. |
 | M3 | Arquitectura híbrida con inferencia selectiva ante información ambigua o insuficiente. |
 
-Las estrategias compartirán los mecanismos de protección de datos, verificación de evidencias y evaluación de elegibilidad. La incorporación de complejidad se justificará por su aporte demostrado respecto a alternativas más sencillas. La decisión de elegibilidad permanecerá bajo reglas deterministas y supervisión humana.
+En la preparación, los criterios de EST-01 se formalizan manualmente en una configuración versionada con la fecha de referencia del estudio. M0–M3 comparten esa configuración, los controles de privacidad y las reglas de decisión. Así se puede comparar qué evidencia extrae cada método bajo las mismas condiciones. La incorporación semiautomática de nuevos protocolos queda para una extensión futura. [Formalización de criterios](docs/data_preparation.md#formalización-de-los-criterios)
 
 ## Datos y experimentación
 
@@ -64,7 +70,7 @@ La evaluación considerará:
 - Robustez ante variaciones lingüísticas.
 - Latencia, consumo de recursos y costo computacional.
 
-Los gráficos exploratorios muestran el reparto de las notas, la distribución de longitud en desarrollo y el resultado del enmascaramiento. [Gráfico de comprensión](reports/01_comprension_datos.png) · [Gráfico de preparación](reports/02_preparacion_datos.png)
+Las figuras muestran el reparto y la longitud de las notas de desarrollo, el resultado del enmascaramiento por partición y las decisiones de M0 en desarrollo. [Comprensión](reports/01_comprension_datos.png) · [Preparación](reports/02_preparacion_datos.png) · [M0](reports/03_modelado_m0.png)
 
 El README final incorporará la comparación cuantitativa con la línea base, tres errores explicados, las decisiones metodológicas y los costos observados. [Diseño de evaluación](docs/evaluation.md)
 
@@ -130,7 +136,8 @@ Se contempla el uso de catálogos de la Norma Técnica N.º 231 del Ministerio d
 ## Stack tecnológico
 
 - Python 3.12.
-- FastAPI y Pydantic.
+- Pydantic para validar el protocolo y los hallazgos de los experimentos.
+- FastAPI para la futura API.
 - uv para gestión de entorno y dependencias.
 - pytest y Ruff para pruebas y calidad del código.
 - Docker para ejecución local reproducible.

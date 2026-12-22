@@ -122,53 +122,53 @@ def graficar_comprension(perfil: dict, destino: Path) -> None:
 
 
 def graficar_preparacion(resumen: dict, destino: Path) -> None:
-    """Exportar el resultado de preparación y la intensidad del enmascaramiento."""
-    mascaradas = resumen["preparadas_con_enmascaramiento"]
+    """Comparar el resultado del mismo enmascarador en ambas particiones."""
+    total = sum(lote["notas"] for lote in resumen.values())
+    mascaradas = sum(lote["preparadas_con_enmascaramiento"] for lote in resumen.values())
     fig = Figure(figsize=(9.6, 4.2), layout="constrained", facecolor="white")
     fig.get_layout_engine().set(w_pad=0.18, h_pad=0.1, wspace=0.1)
     fig.suptitle(
-        f"{mascaradas} de {resumen['notas_de_desarrollo']} notas de desarrollo "
-        "quedaron preparadas con máscaras",
+        f"{mascaradas} de {total} notas quedaron preparadas con máscaras",
         x=0.025,
         ha="left",
         fontsize=16,
         fontweight="bold",
         color=_INK,
     )
-    estados, fragmentos = fig.subplots(1, 2, width_ratios=(1.3, 1))
-    estados.set_title("Número de notas por resultado", loc="left", color=_INK, pad=10)
-    _barras(
-        estados,
-        ["Preparada\nsin máscaras", "Preparada\ncon máscaras", "En revisión\nlocal"],
-        [resumen["preparadas"] - mascaradas, mascaradas, resumen["revision_local"]],
-        [_REDDISH_PURPLE, _BLUISH_GREEN, _VERMILION],
-        destacados=(1,),
-    )
-
-    fragmentos.set_title("Detalle de las notas enmascaradas", loc="left", color=_INK, pad=10)
-    distribucion = resumen["notas_por_fragmentos_enmascarados"]
-    if len(distribucion) > 1:
+    axes = fig.subplots(1, 2, sharey=True)
+    for ax, (clave, titulo) in zip(
+        axes, (("desarrollo", "Desarrollo"), ("evaluacion", "Evaluación reservada")), strict=True
+    ):
+        lote = resumen[clave]
+        con_mascaras = lote["preparadas_con_enmascaramiento"]
+        ax.set_title(f"{titulo} · {lote['notas']} notas", loc="left", color=_INK, pad=10)
         _barras(
-            fragmentos,
-            [str(item["fragmentos"]) for item in distribucion],
-            [item["notas"] for item in distribucion],
-            _BLUISH_GREEN,
+            ax,
+            ["Preparada\nsin máscaras", "Preparada\ncon máscaras", "En revisión\nlocal"],
+            [lote["preparadas"] - con_mascaras, con_mascaras, lote["revision_local"]],
+            [_SKY_BLUE, _BLUISH_GREEN, _SKY_BLUE],
+            destacados=(1,),
         )
-        fragmentos.set_ylim(estados.get_ylim())
-        fragmentos.set_xlabel("Fragmentos cubiertos por nota", color=_INK)
-    elif distribucion:
-        item = distribucion[0]
-        fragmentos.text(
-            0.5, 0.58, str(item["fragmentos"]), ha="center",
-            fontsize=36, fontweight="bold", color=_INK,
-            bbox={"facecolor": _YELLOW, "edgecolor": "none", "pad": 5},
-        )
-        fragmentos.text(
-            0.5, 0.42, f"fragmentos cubiertos por nota\nen los {item['notas']} casos",
-            ha="center", va="top", fontsize=12, color=_INK, linespacing=1.5,
-        )
-        fragmentos.set_axis_off()
-    else:
-        fragmentos.text(0.5, 0.5, "Sin notas enmascaradas", ha="center", color=_INK)
-        fragmentos.set_axis_off()
+    axes[0].set_ylim(0, max(1, *(lote["notas"] for lote in resumen.values())) * 1.2)
+    _guardar(fig, destino)
+
+
+def graficar_m0(resumen: dict, destino: Path) -> None:
+    """Mostrar la carga de revisión que dejó M0 en desarrollo."""
+    decisiones = resumen["decisiones"]
+    fig = Figure(figsize=(8.4, 3.8), layout="constrained", facecolor="white")
+    fig.get_layout_engine().set(w_pad=0.18, h_pad=0.1)
+    fig.suptitle(
+        f"M0 dejó {decisiones['revisar']} de {resumen['notas_de_desarrollo']} notas "
+        "de desarrollo en revisión clínica",
+        x=0.025, ha="left", fontsize=15, fontweight="bold", color=_INK,
+    )
+    ax = fig.subplots()
+    _barras(
+        ax,
+        ["Posible\ncandidato", "No candidato", "Revisión\nclínica", "Revisión local\npor privacidad"],
+        [decisiones[clave] for clave in ("candidato", "no_candidato", "revisar", "revision_local")],
+        [_SKY_BLUE, _SKY_BLUE, _ORANGE, _SKY_BLUE],
+        destacados=(2,),
+    )
     _guardar(fig, destino)

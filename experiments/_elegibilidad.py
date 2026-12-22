@@ -38,7 +38,7 @@ class RangoFecha(ModeloEST01):
 
 
 class Participacion(ModeloEST01):
-    tipo: Literal["actual", "previa", "negada"]
+    tipo: Literal["actual", "previa", "finalizada", "negada"]
     meses: NonNegativeInt | None = Field(
         default=None, description="Meses desde la participación previa o cubiertos por la negación."
     )
@@ -46,8 +46,10 @@ class Participacion(ModeloEST01):
 
     @model_validator(mode="after")
     def validar_temporalidad(self) -> "Participacion":
-        if self.fecha is not None and (self.tipo != "previa" or self.meses is not None):
-            raise ValueError("La fecha corresponde a participación previa sin duración relativa.")
+        if self.fecha is not None and (
+            self.tipo not in ("previa", "finalizada") or self.meses is not None
+        ):
+            raise ValueError("La fecha corresponde a participación previa o finalizada sin duración relativa.")
         if self.tipo == "actual" and self.meses is not None:
             raise ValueError("Usa meses solo para participación previa o negada.")
         return self
@@ -92,17 +94,21 @@ def _diagnostico(valor: Antiguedad, fechas: FechasProtocolo, anios: int) -> Esta
 
 def _otro_estudio(valor: Participacion, fechas: FechasProtocolo, meses: int) -> Estado:
     if valor.tipo == "negada":
-        if valor.meses is not None and valor.meses < meses:
+        if valor.meses is None or valor.meses < meses:
             return "sin_info"
         return "no_cumple"
     if valor.tipo == "actual":
         return "cumple"
     if valor.meses is not None:
-        return _estado(valor.meses <= meses)
-    rango, corte = valor.fecha, fechas.inicio_ventana_otro_estudio
-    if rango is None or rango.inicio > fechas.referencia or rango.inicio < corte <= rango.fin:
-        return "sin_info"
-    return _estado(rango.inicio >= corte)
+        en_ventana = valor.meses <= meses
+    else:
+        rango, corte = valor.fecha, fechas.inicio_ventana_otro_estudio
+        if rango is None or rango.inicio > fechas.referencia or rango.inicio < corte <= rango.fin:
+            return "sin_info"
+        en_ventana = rango.inicio >= corte
+    if en_ventana:
+        return "cumple"
+    return "no_cumple" if valor.tipo == "finalizada" else "sin_info"
 
 
 def _resolver[T](
@@ -117,6 +123,26 @@ def _resolver[T](
         estado, intervalo = next(iter(estados.items()))
         return Criterio(estado, intervalo)
     return Criterio("sin_info")
+
+
+def _resolver_estudio(
+    hallazgos: list[Evidencia[Participacion]],
+    fechas: FechasProtocolo,
+    meses: int,
+    verificar: VerificarCita,
+) -> Criterio:
+    def clasificar(valor: Participacion) -> Estado:
+        return _otro_estudio(valor, fechas, meses)
+
+    recientes = [e for e in hallazgos if clasificar(e.valor) == "cumple"]
+    hay_participacion_actual = any(e.valor.tipo == "actual" for e in recientes)
+    negaciones = [
+        e for e in hallazgos
+        if e.valor.tipo == "negada" and (e.valor.meses is not None or hay_participacion_actual)
+    ]
+    # Un estudio antiguo o una negación en presente no contradicen un estudio ya finalizado
+    # dentro de la ventana. Una negación con plazo sí puede contradecirlo.
+    return _resolver(recientes + negaciones if recientes else hallazgos, clasificar, verificar)
 
 
 def aplicar_protocolo(
@@ -144,9 +170,9 @@ def aplicar_protocolo(
         ), verificar),
         "embarazo": _resolver(hallazgos.embarazo, _estado, verificar),
         "insulina": _resolver(hallazgos.insulina, _estado, verificar),
-        "otro_estudio": _resolver(hallazgos.otro_estudio, lambda valor: _otro_estudio(
-            valor, fechas, exclusion.otro_estudio.ventana_meses
-        ), verificar),
+        "otro_estudio": _resolver_estudio(
+            hallazgos.otro_estudio, fechas, exclusion.otro_estudio.ventana_meses, verificar
+        ),
     }
     embarazo = exclusion.embarazo.no_aplica
     if sexo == str(embarazo.sexo_biologico_codigo):
