@@ -30,9 +30,11 @@ De las 60 notas ficticias, 30 tienen una clasificación de referencia. Sobre esa
 
 ## Estado del proyecto
 
-Estructura inicial en preparación. Los módulos de procesamiento, experimentos, pruebas y API son archivos reservados, sin implementación. Las configuraciones de protocolo e investigación están pendientes de completar. No se han generado resultados experimentales ni realizado despliegues.
+El problema y los criterios de aceptación están definidos. La comprensión de datos de EST-01 cuenta con un perfil reproducible y documenta qué se debe preservar durante la preparación. [Comprensión de los datos](docs/data_understanding.md)
 
 ## Metodología
+
+El trabajo sigue CRISP-DM. La preparación de datos precede a la comparación de estrategias y a la evaluación reservada. La API se incorporará después de evaluar el método seleccionado.
 
 | Método | Enfoque |
 |---|---|
@@ -132,12 +134,9 @@ Las dependencias se incorporarán a medida que se implementen los componentes.
 
 ## Ejecución y despliegue
 
-Se contemplan dos modalidades independientes:
+El perfil de datos se ejecuta localmente con uv. El Dockerfile reproduce ese mismo entorno para los experimentos a partir de `uv.lock`. [Reproducir el perfil](docs/data_understanding.md#reproducir-el-perfil)
 
-- Ejecución local mediante uv y, posteriormente, una imagen Docker autocontenida.
-- Despliegue de la API mediante GitHub Actions y FastAPI Cloud, sin utilizar el Dockerfile local como mecanismo de despliegue.
-
-El Dockerfile y el flujo de despliegue están reservados, sin ejecución funcional en esta etapa. No existen instrucciones de ejecución de la API hasta que se implemente.
+La API en `api/` se incorporará después de evaluar los experimentos. Su ruta de despliegue será GitHub Actions y FastAPI Cloud.
 
 ## Alcances y limitaciones
 

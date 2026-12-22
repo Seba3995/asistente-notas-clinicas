@@ -1,0 +1,8 @@
+**
+!.python-version
+!pyproject.toml
+!uv.lock
+!config/
+!config/experiments.toml
+!experiments/
+!experiments/01_comprension_datos.py

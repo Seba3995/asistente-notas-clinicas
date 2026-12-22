@@ -1,0 +1,7 @@
+# Conservar los finales de línea del paquete original en cada checkout.
+data/01_raw/*.csv text eol=crlf
+data/01_raw/*.md text eol=lf
+data/01_raw/*.txt text eol=lf
+data/01_raw/*.json text eol=lf
+data/reference/*.md text eol=lf
+data/reference/codigos_n231/*.csv text eol=crlf

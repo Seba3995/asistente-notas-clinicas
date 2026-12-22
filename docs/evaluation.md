@@ -7,7 +7,7 @@ Comparar M0, M1, M2 y M3 para identificar el nivel mínimo de complejidad que pe
 ## Metodología prevista
 
 - Caracterizar las notas y sus patrones lingüísticos mediante exploración.
-- Utilizar preferentemente las 30 notas sin etiquetas para desarrollo y reservar las 30 etiquetadas para la primera evaluación congelada, sin consultar de antemano las etiquetas.
+- Usar las 30 notas sin etiqueta para desarrollo. Reservar las 30 etiquetadas para la primera evaluación congelada y acceder a sus etiquetas tras fijar cada método. Identificar los dos casos cuyo resultado esperado ya divulga el paquete al comunicar el resultado sobre las 30 notas.
 - Registrar previamente la configuración y versión de cada método.
 - Evaluar los cuatro enfoques sobre las mismas entradas, criterios y controles de privacidad, sin usar etiquetas durante la predicción.
 - Tras la primera evaluación, distinguir pruebas de regresión de nuevos conjuntos reservados. No presentar los resultados ajustados como si fueran independientes.
