@@ -43,6 +43,10 @@ class Participacion(ModeloEST01):
         default=None, description="Meses desde la participación previa o cubiertos por la negación."
     )
     fecha: RangoFecha | None = None
+    convencion_protocolo: bool = Field(
+        default=False,
+        description="Solo para la negación canónica ejemplificada en EST-01 sin plazo explícito.",
+    )
 
     @model_validator(mode="after")
     def validar_temporalidad(self) -> "Participacion":
@@ -52,6 +56,10 @@ class Participacion(ModeloEST01):
             raise ValueError("La fecha corresponde a participación previa o finalizada sin duración relativa.")
         if self.tipo == "actual" and self.meses is not None:
             raise ValueError("Usa meses solo para participación previa o negada.")
+        if self.convencion_protocolo and (self.tipo != "negada" or self.meses is not None):
+            raise ValueError(
+                "La convención del protocolo aplica solo a negaciones sin plazo explícito."
+            )
         return self
 
 
@@ -94,6 +102,8 @@ def _diagnostico(valor: Antiguedad, fechas: FechasProtocolo, anios: int) -> Esta
 
 def _otro_estudio(valor: Participacion, fechas: FechasProtocolo, meses: int) -> Estado:
     if valor.tipo == "negada":
+        if valor.convencion_protocolo:
+            return "no_cumple"
         if valor.meses is None or valor.meses < meses:
             return "sin_info"
         return "no_cumple"

@@ -53,7 +53,7 @@ PATRONES = {
         rf"(?:{OTRO_MEDICAMENTO}, )*insulina{DOSIS_INSULINA}(?:, {OTRO_MEDICAMENTO})*"
     ),
     "otro_estudio": frase(
-        r"(?P<negacion>no participa en otros estudios clínicos"
+        r"(?P<negacion>(?P<negacion_protocolo>no participa en otros estudios clínicos)"
         r"|no ha participado en (?:otros estudios clínicos|otro estudio clínico)"
         r" en los últimos (?P<meses_negados>\d+) meses)"
         r"|participa(?: actualmente)? en otro estudio(?: clínico)?"
@@ -90,6 +90,8 @@ def _antiguedad(match: re.Match[str]) -> Antiguedad:
 
 def _participacion(match: re.Match[str]) -> Participacion:
     if match["negacion"]:
+        if match["negacion_protocolo"]:
+            return Participacion(tipo="negada", convencion_protocolo=True)
         meses = int(match["meses_negados"]) if match["meses_negados"] else None
         return Participacion(tipo="negada", meses=meses)
     if not match["meses"] and not match["fecha"]:

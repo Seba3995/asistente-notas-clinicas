@@ -38,16 +38,16 @@ Scripts reproducibles en `experiments/`, lógica reutilizable en `src/criterio/`
 
 M0 usa expresiones regulares para extraer valores y posiciones de evidencia en el modelo Pydantic `Hallazgos`. Ese contrato es común a M0–M3 y puede exportarse como JSON Schema con `Hallazgos.model_json_schema()` para una futura salida estructurada de un LLM. El motor compartido comprueba las citas y aplica las reglas fijadas en preparación. Los datos faltantes, las evidencias contradictorias y las fechas que podrían caer a ambos lados de un umbral dejan el criterio como `sin_info`. Una causa confirmada de descarte prevalece sobre los datos faltantes.
 
-«No participa en otros estudios clínicos» describe el presente. M0 deja el criterio como `sin_info` si esa es la única evidencia porque la exclusión abarca seis meses. Una mención previa a la ventana requiere una fecha de fin para descartar el solapamiento. Las afirmaciones y negaciones incompatibles dejan el criterio en revisión. Para insulina, M0 reconoce declaraciones de uso actual y dosis en listas de medicamentos. Las indicaciones condicionales y las listas sin una mención explícita de insulina dejan el criterio como `sin_info`.
+Como convención específica de EST-01 compartida por M0–M3, la negación canónica ejemplificada en el protocolo («No participa en otros estudios clínicos») se interpreta como `no_cumple` cuando no existe una participación reciente ni una contradicción en el mismo período. Las demás negaciones sin plazo explícito o con una ventana menor de seis meses siguen quedando como `sin_info`. Una mención previa a la ventana requiere una fecha de fin para descartar el solapamiento; un estudio finalizado dentro de los seis meses prevalece sobre una negación en presente, y las afirmaciones y negaciones incompatibles en el mismo período dejan el criterio en revisión. Para insulina, M0 reconoce declaraciones de uso actual y dosis en listas de medicamentos. Las indicaciones condicionales y las listas sin una mención explícita de insulina dejan el criterio como `sin_info`.
 
 | Resultado de M0 | Notas de desarrollo |
 | --- | ---: |
-| Posible candidato | 3 |
+| Posible candidato | 10 |
 | No candidato | 13 |
-| Revisar por información clínica | 14 |
+| Revisar por información clínica | 7 |
 | Revisión local por privacidad | 0 |
 
-Estos conteos describen las salidas sobre las 30 notas sin etiqueta. La cobertura de decisiones de posible candidato o no candidato fue de 16 de 30 notas. La ventana de participación quedó sin información en 25 notas. Para medir aciertos y descartes incorrectos se requiere la evaluación reservada.
+Estos conteos describen las salidas sobre las 30 notas sin etiqueta. La cobertura de decisiones de posible candidato o no candidato fue de 23 de 30 notas. Con la convención del protocolo, el criterio de otro estudio quedó sin información en 1 nota. Para medir aciertos y descartes incorrectos se requiere la evaluación reservada.
 
 ![Decisiones de M0 en las 30 notas de desarrollo](../reports/03_modelado_m0.png)
 

@@ -44,7 +44,7 @@ Cada extractor entrega un objeto Pydantic `Hallazgos`. Para cada criterio puede 
 | Exclusión | `embarazo` | Booleano a partir de evidencia explícita | Embarazo confirmado. El criterio no aplica con sexo biológico código `1` o edad mayor de 50 años. |
 | Exclusión | `renal` | VFG numérica en mL/min | VFG menor a 30 mL/min. |
 | Exclusión | `insulina` | Booleano a partir de evidencia explícita | Uso actual de insulina. |
-| Exclusión | `otro_estudio` | Participación actual, previa, finalizada o negada, con meses o rango de fechas cuando constan | Participación en los últimos seis meses desde la fecha de referencia. |
+| Exclusión | `otro_estudio` | Participación actual, previa, finalizada o negada, con meses, rango de fechas o marca de convención canónica del protocolo | Participación en los últimos seis meses desde la fecha de referencia. Por convención de EST-01, «No participa en otros estudios clínicos» se interpreta como `no_cumple` si no hay evidencia reciente o contradicción. |
 
 La preparación valida la estructura del catálogo. El cumplimiento de CA1–CA7 se comprueba al ejecutar las pruebas de aceptación, incluidas las del aviso y la evaluación reservada.
 

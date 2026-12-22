@@ -145,11 +145,42 @@ class M0Test(TestCase):
         criterios, _ = evaluar(texto)
         self.assertEqual(criterios["otro_estudio"].estado, "sin_info")
 
-    def test_negacion_actual_no_descarta_participacion_en_el_periodo(self):
+    def test_convencion_protocolo_acepta_negacion_canonica_de_otro_estudio(self):
+        frase = "No participa en otros estudios clínicos"
         texto = BASE.replace(
             "No ha participado en otros estudios clínicos en los últimos 6 meses",
-            "No participa en otros estudios clínicos",
+            frase,
         ) + "HbA1c 8,4 %. No usa insulina."
+        criterios, decision = evaluar(texto)
+        self.assertEqual(criterios["otro_estudio"].estado, "no_cumple")
+        inicio, fin = criterios["otro_estudio"].intervalo
+        self.assertEqual(texto[inicio:fin], frase)
+        self.assertEqual(decision, "candidato")
+
+    def test_negacion_sin_plazo_fuera_de_convencion_requiere_revision(self):
+        texto = "Sin otros estudios."
+        hallazgos = Hallazgos.model_validate({
+            "otro_estudio": [{"valor": {"tipo": "negada"}, "intervalo": (0, len(texto))}],
+        })
+        nota = NotaPreparada(texto, "1", 0)
+        criterios = aplicar_protocolo(
+            hallazgos, "1", PROTOCOLO, FECHAS, partial(nota.cita_literal, texto)
+        )
+        self.assertEqual(criterios["otro_estudio"].estado, "sin_info")
+        self.assertEqual(decidir(criterios, PROTOCOLO), "revisar")
+        with self.assertRaises(ValidationError):
+            Hallazgos.model_validate({
+                "otro_estudio": [{
+                    "valor": {"tipo": "negada", "meses": 6, "convencion_protocolo": True},
+                    "intervalo": (0, len(texto)),
+                }],
+            })
+
+    def test_contradiccion_entre_convencion_y_participacion_actual_requiere_revision(self):
+        texto = (
+            "No participa en otros estudios clínicos. "
+            "Participa actualmente en otro estudio clínico."
+        )
         criterios, decision = evaluar(texto)
         self.assertEqual(criterios["otro_estudio"].estado, "sin_info")
         self.assertEqual(decision, "revisar")
