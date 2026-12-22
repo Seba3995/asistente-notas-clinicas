@@ -153,13 +153,13 @@ def graficar_preparacion(resumen: dict, destino: Path) -> None:
     _guardar(fig, destino)
 
 
-def graficar_m0(resumen: dict, destino: Path) -> None:
-    """Mostrar la carga de revisión que dejó M0 en desarrollo."""
+def graficar_modelado(metodo: str, resumen: dict, destino: Path) -> None:
+    """Mostrar la distribución de decisiones de un método en desarrollo."""
     decisiones = resumen["decisiones"]
     fig = Figure(figsize=(8.4, 3.8), layout="constrained", facecolor="white")
     fig.get_layout_engine().set(w_pad=0.18, h_pad=0.1)
     fig.suptitle(
-        f"M0 dejó {decisiones['revisar']} de {resumen['notas_de_desarrollo']} notas "
+        f"{metodo} dejó {decisiones['revisar']} de {resumen['notas_de_desarrollo']} notas "
         "de desarrollo en revisión clínica",
         x=0.025, ha="left", fontsize=15, fontweight="bold", color=_INK,
     )
@@ -172,3 +172,8 @@ def graficar_m0(resumen: dict, destino: Path) -> None:
         destacados=(2,),
     )
     _guardar(fig, destino)
+
+
+def graficar_m0(resumen: dict, destino: Path) -> None:
+    """Mostrar la carga de revisión que dejó M0 en desarrollo."""
+    graficar_modelado("M0", resumen, destino)

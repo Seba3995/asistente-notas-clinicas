@@ -3,7 +3,10 @@ name = "asistente-notas-clinicas"
 version = "0.1.0"
 description = "Prueba de concepto de apoyo a la evaluación de candidaturas para EST-01."
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "es-core-news-sm",
+    "spacy>=3.8.21",
+]
 
 [dependency-groups]
 experiments = [
@@ -13,3 +16,6 @@ experiments = [
 
 [tool.uv]
 default-groups = ["experiments"]
+
+[tool.uv.sources]
+es-core-news-sm = { url = "https://github.com/explosion/spacy-models/releases/download/es_core_news_sm-3.8.0/es_core_news_sm-3.8.0-py3-none-any.whl" }

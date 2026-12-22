@@ -39,7 +39,7 @@ Cada extractor entrega un objeto Pydantic `Hallazgos`. Para cada criterio puede 
 | Tipo | Campo en `Hallazgos` | Valor extraído | Regla del protocolo |
 | --- | --- | --- | --- |
 | Inclusión | `edad` | Edad entera en años | De 40 a 75 años, inclusive. |
-| Inclusión | `diagnostico` | Antigüedad en años o rango de fechas de diagnóstico de diabetes tipo 2 | Al menos un año de antigüedad a la fecha de referencia. |
+| Inclusión | `diagnostico` | `DiagnosticoClinico` con código CIE-10 (`E11`, `E10` u `otro`) y antigüedad en años o rango de fechas | Diabetes tipo 2 (`E11`) con al menos un año de antigüedad a la fecha de referencia; otro diagnóstico como diabetes tipo 1 (`E10`) incumple el criterio. |
 | Inclusión | `hba1c` | Porcentaje numérico | De 7,5 % a 10,0 %, inclusive. |
 | Exclusión | `embarazo` | Booleano a partir de evidencia explícita | Embarazo confirmado. El criterio no aplica con sexo biológico código `1` o edad mayor de 50 años. |
 | Exclusión | `renal` | VFG numérica en mL/min | VFG menor a 30 mL/min. |

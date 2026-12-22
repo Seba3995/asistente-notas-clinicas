@@ -130,6 +130,8 @@ def ejecutar() -> tuple[dict, Path, Path]:
                 citas[clave] += 1
             if criterio.metadato is not None:
                 entrada["metadato"] = criterio.metadato
+            if criterio.codigo_cie10 is not None:
+                entrada["codigo_cie10"] = criterio.codigo_cie10
             salida[clave] = entrada
         traza.append({"registro_csv": registro, "resultado": decision, "criterios": salida})
 

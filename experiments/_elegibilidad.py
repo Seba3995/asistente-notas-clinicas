@@ -11,6 +11,7 @@ from experiments._protocolo import Estado, FechasProtocolo, ModeloEST01, Protoco
 
 Intervalo = tuple[int, int]
 VerificarCita = Callable[[int, int], str | None]
+CodigoCIE10 = Literal["E11", "E10", "otro"]
 
 
 class Evidencia[T](ModeloEST01):
@@ -66,12 +67,22 @@ class Participacion(ModeloEST01):
 type Antiguedad = NonNegativeInt | RangoFecha | None
 
 
+class DiagnosticoClinico(ModeloEST01):
+    codigo_cie10: CodigoCIE10 = Field(
+        description="Código CIE-10 normalizado: E11 (diabetes tipo 2), E10 (tipo 1) u otro."
+    )
+    antiguedad: Antiguedad = Field(
+        default=None, description="Antigüedad en años o rango de fechas del diagnóstico."
+    )
+
+
 class Hallazgos(ModeloEST01):
     """Valores clínicos observados y sus posiciones. Una lista vacía indica ausencia de evidencia."""
 
     edad: list[Evidencia[NonNegativeInt]] = Field(default_factory=list)
-    diagnostico: list[Evidencia[Antiguedad]] = Field(
-        default_factory=list, description="Diabetes tipo 2 con antigüedad en años o rango de fechas."
+    diagnostico: list[Evidencia[DiagnosticoClinico]] = Field(
+        default_factory=list,
+        description="Diagnóstico codificado en CIE-10 con antigüedad en años o rango de fechas.",
     )
     hba1c: list[Evidencia[float]] = Field(default_factory=list, description="HbA1c en porcentaje.")
     embarazo: list[Evidencia[bool]] = Field(default_factory=list)
@@ -85,19 +96,29 @@ class Criterio:
     estado: Estado
     intervalo: Intervalo | None = None
     metadato: str | None = None
+    codigo_cie10: CodigoCIE10 | None = None
 
 
 def _estado(condicion: bool) -> Estado:
     return "cumple" if condicion else "no_cumple"
 
 
-def _diagnostico(valor: Antiguedad, fechas: FechasProtocolo, anios: int) -> Estado:
-    if isinstance(valor, int):
-        return _estado(valor >= anios)
+def _diagnostico(
+    valor: DiagnosticoClinico, fechas: FechasProtocolo, codigo_requerido: str, anios: int
+) -> Estado:
+    if valor.codigo_cie10 != codigo_requerido:
+        return "no_cumple"
+    antiguedad = valor.antiguedad
+    if isinstance(antiguedad, int):
+        return _estado(antiguedad >= anios)
     corte = fechas.limite_diagnostico
-    if valor is None or valor.inicio > fechas.referencia or valor.inicio <= corte < valor.fin:
+    if (
+        antiguedad is None
+        or antiguedad.inicio > fechas.referencia
+        or antiguedad.inicio <= corte < antiguedad.fin
+    ):
         return "sin_info"
-    return _estado(valor.fin <= corte)
+    return _estado(antiguedad.fin <= corte)
 
 
 def _otro_estudio(valor: Participacion, fechas: FechasProtocolo, meses: int) -> Estado:
@@ -135,6 +156,25 @@ def _resolver[T](
     return Criterio("sin_info")
 
 
+def _resolver_diagnostico(
+    hallazgos: list[Evidencia[DiagnosticoClinico]],
+    fechas: FechasProtocolo,
+    codigo_requerido: str,
+    anios: int,
+    verificar: VerificarCita,
+) -> Criterio:
+    criterio = _resolver(
+        hallazgos,
+        lambda valor: _diagnostico(valor, fechas, codigo_requerido, anios),
+        verificar,
+    )
+    if criterio.intervalo is None:
+        return criterio
+    codigos = {evidencia.valor.codigo_cie10 for evidencia in hallazgos}
+    codigo = next(iter(codigos)) if len(codigos) == 1 else None
+    return Criterio(criterio.estado, criterio.intervalo, criterio.metadato, codigo)
+
+
 def _resolver_estudio(
     hallazgos: list[Evidencia[Participacion]],
     fechas: FechasProtocolo,
@@ -169,9 +209,13 @@ def aplicar_protocolo(
         "edad": _resolver(hallazgos.edad, lambda n: _estado(
             edad.minimo_anios_inclusive <= n <= edad.maximo_anios_inclusive
         ), verificar),
-        "diagnostico": _resolver(hallazgos.diagnostico, lambda valor: _diagnostico(
-            valor, fechas, inclusion.diagnostico.antiguedad_minima_anios_inclusive
-        ), verificar),
+        "diagnostico": _resolver_diagnostico(
+            hallazgos.diagnostico,
+            fechas,
+            inclusion.diagnostico.codigo_cie10_referencia,
+            inclusion.diagnostico.antiguedad_minima_anios_inclusive,
+            verificar,
+        ),
         "hba1c": _resolver(hallazgos.hba1c, lambda n: _estado(
             hba1c.minimo_porcentaje_inclusive <= n <= hba1c.maximo_porcentaje_inclusive
         ), verificar),

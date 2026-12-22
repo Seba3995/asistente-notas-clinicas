@@ -65,3 +65,25 @@ Cada ejecución guarda en `data/02_interim/auditoria/modelado-m0-*.json` los est
 ```powershell
 docker run --rm --network none --mount $fuentes --mount $auditoria --mount $figuras est01-datos:local .venv/bin/python -m experiments.03_modelado_m0
 ```
+
+## M1 en desarrollo
+
+M1 reemplaza las expresiones literales de M0 por un pipeline NLP clínico determinista sobre spaCy (`es_core_news_sm`, fijado en `pyproject.toml` y `uv.lock`) que entrega el mismo contrato `Hallazgos` al motor compartido. Incorpora segmentación por oraciones y conciencia de sección (`Antecedentes`, `Medicamentos` frente a `Plan`/`Indicaciones`), filtro de preguntas e incertidumbre por cláusula, alcance de negación estilo NegEx en español, abreviaturas y sinónimos clínicos (`DM2`/`DM1`, `A1c`, `TFG`/`eGFR`, familia amplia de insulinas), formatos temporales ampliados y codificación diagnóstica CIE-10 (`E11` para diabetes tipo 2 y `E10` para diabetes tipo 1).
+
+| Resultado de M1 | Notas de desarrollo |
+| --- | ---: |
+| Posible candidato | 10 |
+| No candidato | 14 |
+| Revisar por información clínica | 6 |
+| Revisión local por privacidad | 0 |
+
+En las 30 notas de desarrollo, M1 alcanzó una cobertura de decisión de 24 de 30 notas y codificó los 30 diagnósticos en CIE-10 (`E11`: 29, `E10`: 1), clasificando el caso de diabetes tipo 1 como `no_cumple` (`no_candidato`). La comparación formal entre métodos queda reservada para el cierre tras implementar M2 y M3.
+
+![Decisiones de M1 en las 30 notas de desarrollo](../reports/04_modelado_m1.png)
+
+```powershell
+uv run --locked python -m experiments.04_modelado_m1
+uv run --locked python -m unittest discover -s tests
+```
+
+Cada ejecución guarda en `data/02_interim/auditoria/modelado-m1-*.json` la versión de spaCy y del modelo `es_core_news_sm`, los estados, los códigos CIE-10, los intervalos verificados y las huellas de los insumos y el código.

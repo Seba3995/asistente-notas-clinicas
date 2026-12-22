@@ -1,6 +1,8 @@
 """Leer y exportar las particiones de EST-01 sin usar las clases de referencia."""
 
 import csv
+import json
+from io import StringIO
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -49,3 +51,37 @@ def guardar_procesadas(destino: Path, filas: list[dict]) -> None:
     finally:
         if temporal is not None:
             temporal.unlink(missing_ok=True)
+
+
+def buscar_preparacion(
+    directorio: Path, huellas: dict, particion: str = "desarrollo"
+) -> tuple[Path, dict]:
+    """Obtener la traza de preparación asociada al CSV de la partición y sus fuentes."""
+    for ruta in sorted(directorio.glob("preparacion-*.json"), reverse=True):
+        corrida = json.loads(ruta.read_text(encoding="utf-8"))
+        if not isinstance(corrida, dict) or corrida.get("etapa") != "preparacion":
+            continue
+        lote = corrida.get("particiones", {}).get(particion, {})
+        if lote.get("csv_procesado") == huellas["csv_procesado"] and all(
+            corrida.get(clave) == valor
+            for clave, valor in huellas.items()
+            if clave != "csv_procesado"
+        ):
+            return ruta, lote
+    raise ValueError(
+        "El CSV protegido, sus fuentes, el protocolo o las reglas difieren de la preparación."
+    )
+
+
+def cargar_procesadas(datos: bytes, columnas: tuple[str, ...]) -> dict[int, dict[str, str]]:
+    """Leer una copia en memoria del CSV cuyo contenido se verificó."""
+    reader = csv.DictReader(StringIO(datos.decode("utf-8"), newline=""), strict=True)
+    if reader.fieldnames != list(columnas):
+        raise ValueError("El CSV protegido tiene un esquema inesperado.")
+    filas = {}
+    for fila in reader:
+        registro = int(fila["registro_csv"])
+        if registro in filas or None in fila or None in fila.values():
+            raise ValueError("El CSV protegido contiene filas incompletas o duplicadas.")
+        filas[registro] = fila
+    return filas

@@ -5,7 +5,12 @@ from calendar import monthrange
 from collections.abc import Callable
 from datetime import date
 
-from experiments._elegibilidad import Antiguedad, Hallazgos, Participacion, RangoFecha
+from experiments._elegibilidad import (
+    DiagnosticoClinico,
+    Hallazgos,
+    Participacion,
+    RangoFecha,
+)
 
 MESES = dict(zip((
     "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
@@ -82,10 +87,14 @@ def _rango_fecha(texto: str) -> RangoFecha | None:
         return None
 
 
-def _antiguedad(match: re.Match[str]) -> Antiguedad:
+def _diagnostico_dm2(match: re.Match[str]) -> DiagnosticoClinico:
     if match["anios"]:
-        return int(match["anios"])
-    return _rango_fecha(match["fecha"]) if match["fecha"] else None
+        antiguedad = int(match["anios"])
+    elif match["fecha"]:
+        antiguedad = _rango_fecha(match["fecha"])
+    else:
+        antiguedad = None
+    return DiagnosticoClinico(codigo_cie10="E11", antiguedad=antiguedad)
 
 
 def _participacion(match: re.Match[str]) -> Participacion:
@@ -119,7 +128,7 @@ def extraer(texto_protegido: str) -> Hallazgos:
     """Extraer valores y posiciones en el contrato común de EST-01."""
     return Hallazgos.model_validate({
         "edad": _evidencias("edad", texto_protegido, lambda m: int(m["valor"])),
-        "diagnostico": _evidencias("diagnostico", texto_protegido, _antiguedad),
+        "diagnostico": _evidencias("diagnostico", texto_protegido, _diagnostico_dm2),
         "hba1c": _evidencias("hba1c", texto_protegido, _numero),
         "renal": _evidencias("renal", texto_protegido, _numero),
         "embarazo": _evidencias("embarazo", texto_protegido, lambda m: not m["negacion"]),
