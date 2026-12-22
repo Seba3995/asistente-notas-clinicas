@@ -1,0 +1,47 @@
+{
+  "estudio_id": "EST-01",
+  "ficticio": true,
+  "fecha_referencia": "2026-12-16",
+  "fuente": "data/01_raw/criterios_EST-01.md",
+  "inclusion": {
+    "edad": {
+      "minimo_anios_inclusive": 40,
+      "maximo_anios_inclusive": 75
+    },
+    "diagnostico": {
+      "condicion": "Diabetes mellitus tipo 2",
+      "codigo_cie10_referencia": "E11",
+      "antiguedad_minima_anios_inclusive": 1
+    },
+    "hba1c": {
+      "minimo_porcentaje_inclusive": 7.5,
+      "maximo_porcentaje_inclusive": 10.0
+    }
+  },
+  "exclusion": {
+    "embarazo": {
+      "criterio": "Embarazo",
+      "no_aplica": {
+        "sexo_biologico_codigo": 1,
+        "edad_mayor_que_anios": 50,
+        "operador": "o"
+      }
+    },
+    "renal": {
+      "vfg_menor_que_ml_min": 30
+    },
+    "insulina": {
+      "criterio": "Uso de insulina"
+    },
+    "otro_estudio": {
+      "criterio": "Participación en otro estudio clínico",
+      "ventana_meses": 6
+    }
+  },
+  "estados_criterio": ["cumple", "no_cumple", "sin_info", "no_aplica"],
+  "decision": {
+    "candidato": "Cumple las tres inclusiones y ninguna exclusión.",
+    "no_candidato": "Incumple alguna inclusión o cumple alguna exclusión.",
+    "revisar": "Falta información para decidir algún criterio y no existe una causa confirmada para descartar."
+  }
+}

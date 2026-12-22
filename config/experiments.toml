@@ -1,0 +1,16 @@
+# Las rutas son relativas a la raíz del repositorio.
+[rutas]
+protocolo = "config/protocol.json"
+notas = "data/01_raw/notas_clinicas.csv"
+etiquetas_evaluacion = "data/01_raw/etiquetas.csv"
+intermedios = "data/02_interim"
+procesados = "data/03_processed"
+reportes = "reports"
+
+# Métodos previstos, en orden de implementación.
+[metodos]
+orden = ["M0", "M1", "M2", "M3"]
+M0 = "Línea base de palabras clave y patrones simples"
+M1 = "NLP clínico determinista"
+M2 = "Extracción estructurada con un LLM local"
+M3 = "Extracción híbrida con inferencia selectiva"
