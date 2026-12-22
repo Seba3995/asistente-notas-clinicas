@@ -30,11 +30,7 @@ De las 60 notas ficticias, 30 tienen una clasificación de referencia. Sobre esa
 
 ## Estado del proyecto
 
-El problema y los criterios de aceptación están definidos. La comprensión de datos de EST-01 cuenta con un perfil reproducible y documenta qué se debe preservar durante la preparación. [Comprensión de los datos](docs/data_understanding.md)
-
-La preparación local aplica el mismo enmascaramiento a las 60 notas y guarda dos CSV protegidos de 30 filas, uno por partición. Las señales de identificación sin resolver se derivan a revisión local. [Preparación de datos](docs/data_preparation.md)
-
-M0, M1 y M2 ya se ejecutan sobre las 30 notas ofuscadas de desarrollo. Las corridas registran decisiones, códigos CIE-10, telemetría e intervalos verificados de evidencia. La evaluación con etiquetas sigue pendiente. [Línea base M0](docs/evaluation.md#m0-en-desarrollo) · [NLP clínico M1](docs/evaluation.md#m1-en-desarrollo) · [LLM local M2](docs/evaluation.md#m2-en-desarrollo)
+La comprensión de datos, la preparación/enmascaramiento de las 60 notas, la implementación de **M0–M2**, el generador de avisos al médico (R7/CA6) y la **primera evaluación comparativa congelada sobre las 30 notas etiquetadas** están completos. **M1 (NLP clínico con spaCy + CIE-10)** fue seleccionado como método de la PoC con **F1 macro = 1,0000** (30/30 aciertos, 0 candidatos descartados, 16,2 ms p50 y 0,00 USD/nota); por parsimonia se decidió no implementar M3 en esta etapa. [Comprensión](docs/data_understanding.md) · [Preparación](docs/data_preparation.md) · [Evaluación](docs/evaluation.md#primera-evaluación-comparativa-congelada-30-notas-reservadas)
 
 ## Metodología
 
@@ -59,7 +55,7 @@ En la preparación, los criterios de EST-01 se formalizan manualmente en una con
 
 Los archivos de origen se mantienen en `data/01_raw/`. Los catálogos de referencia se conservan en `data/reference/`. Los directorios `02_interim/` y `03_processed/` están reservados para transformaciones intermedias y resultados estructurados cuando sea necesario persistirlos.
 
-Los experimentos se desarrollarán mediante scripts de Python organizados secuencialmente en `experiments/`, con celdas interactivas `# %%` compatibles con Visual Studio Code. El código reutilizable se ubicará en `src/criterio/`, evitando duplicar lógica entre experimentación y servicio.
+Los experimentos se desarrollan mediante scripts de Python organizados secuencialmente en `experiments/`, con celdas interactivas `# %%` compatibles con Visual Studio Code. Los módulos reutilizables de dominio (`_*.py`) viven en ese mismo directorio, independientes de FastAPI, para preservar las huellas de auditoría y evitar duplicar lógica entre experimentación y servicio.
 
 La evaluación considerará:
 
@@ -70,9 +66,41 @@ La evaluación considerará:
 - Robustez ante variaciones lingüísticas.
 - Latencia, consumo de recursos y costo computacional.
 
-Las figuras muestran el reparto y la longitud de las notas de desarrollo, el resultado del enmascaramiento por partición y las decisiones de M0, M1 y M2 en desarrollo. [Comprensión](reports/01_comprension_datos.png) · [Preparación](reports/02_preparacion_datos.png) · [M0](reports/03_modelado_m0.png) · [M1](reports/04_modelado_m1.png) · [M2](reports/05_modelado_m2.png)
+Las figuras muestran el reparto y longitud de desarrollo, el enmascaramiento por partición, la evaluación congelada oficial y la prueba de robustez clínica chilena. [Comprensión](reports/01_comprension_datos.png) · [Preparación](reports/02_preparacion_datos.png) · [Comparativa global](reports/06_evaluacion_comparativa.png) · [Acuerdo por criterio](reports/07_evaluacion_por_criterio.png) · [Calidad vs. latencia](reports/08_evaluacion_eficiencia_tradeoff.png) · [Robustez chilena](reports/09_evaluacion_robustez.png)
 
-El README final incorporará la comparación cuantitativa con la línea base, tres errores explicados, las decisiones metodológicas y los costos observados. [Diseño de evaluación](docs/evaluation.md)
+### Resultados de la evaluación congelada (30 notas etiquetadas)
+
+Se eligió **F1 macro** como métrica principal (R8) porque pondera por igual las tres clases del problema (*candidato*, *no_candidato* y *revisar*), evitando que una alta frecuencia de descartes o de derivaciones a revisión oculte fallos en la detección de candidatos. Todos los métodos corrieron localmente sin servicios pagados (**0,00 USD/nota**) y cumplieron los criterios de aceptación **CA1–CA6**.
+
+| Método | F1 macro (30 notas) | Accuracy (IC 95 % Wilson) | F1 macro (28 no divulg.) | Candidatos (aviso / rev / desc) | Tasa revisión | Latencia p50 | Costo / nota |
+| --- | ---: | --- | ---: | --- | ---: | ---: | ---: |
+| **M0** (regla simple de palabras clave) | 0,9620 | 29/30 (96,7 %) [83,3 %, 99,4 %] | 0,9564 | 10 / 0 / **0** | 23,3 % (7/30) | 0,3 ms | 0,00 USD |
+| **M1** (asistente seleccionado: spaCy + CIE-10) | **1,0000** | **30/30 (100,0 %) [88,7 %, 100,0 %]** | **1,0000** | **10 / 0 / 0** | **20,0 % (6/30)** | **16,2 ms** | **0,00 USD** |
+| **M2** (LLM local `Qwen3-4B-Instruct-2507` `Q4_K_M`) | 0,7908 | 25/30 (83,3 %) [66,4 %, 92,7 %] | 0,7778 | 5 / 5 / **0** | 36,7 % (11/30) | 13.748 ms | 0,00 USD |
+
+![Evaluación comparativa congelada de M0, M1 y M2](reports/06_evaluacion_comparativa.png)
+
+![Acuerdo por criterio en las 30 notas etiquetadas](reports/07_evaluacion_por_criterio.png)
+
+![Frontera calidad (F1 macro) vs. latencia mediana](reports/08_evaluacion_eficiencia_tradeoff.png)
+
+### Prueba independiente de robustez clínica chilena (30 notas sintéticas)
+
+Para comprobar límites fuera de la plantilla oficial sin reajustar los métodos, se evaluaron **M0, M1 y M2 congelados** sobre 30 notas sintéticas adicionales ([notas_robustez_est01.csv](data/03_processed/notas_robustez_est01.csv), 10/10/10) adaptadas de casos reales anonimizados del **Chilean Waiting List Corpus** (Jocelyn Dunstan et al., Zenodo 7555181 [4]) con abreviaturas de APS (`Pcte`, `DM2 NIR`, `DM II IR`), faltas tipográficas, umbrales exactos, negaciones complejas, medicamentos suspendidos/planes futuros, antecedentes familiares, múltiples HbA1c históricos y contradicciones:
+
+- **F1 macro en estrés**: **M0 = 0,2315** (11/30) · **M1 = 0,4171** (15/30) · **M2 = 0,4549** (15/30); los tres mantuvieron **0 de 10 candidatos descartados** y **100 % de citas literales**.
+- M1 casi duplica a M0 y protege contradicciones (`2/3`), mientras M2 tolera mejor jerga/typos (`2/5`) y antecedentes familiares (`3/4`), pero falla `0/3` en contradicciones. Esto ratifica a **M1** para la PoC y demuestra empíricamente por qué la decisión clínica final siempre debe permanecer en personas. [Detalle de robustez](docs/evaluation.md#evaluación-de-robustez-lingüística-chilena-30-notas-sintéticas-independientes)
+
+![Desempeño en estrés clínico chileno de M0, M1 y M2](reports/09_evaluacion_robustez.png)
+
+- **Selección y decisión sobre M3**: **M1** obtuvo 30/30 decisiones exactas y 210/210 acuerdos por criterio, codificó 30/30 diagnósticos en CIE-10 (`E11`: 29, `E10`: 1), verificó 193/193 citas literales sin fugas de PII en las 10 notas con identificadores ficticios y generó 10/10 avisos válidos de hasta 30 palabras (`PAC-###`). Por parsimonia, **M3 no se implementa en esta PoC** porque un LLM en cascada no ofrece ganancia observable sobre M1 en este conjunto frente a su costo en latencia (849× más lento) y riesgo de citas no pertinentes.
+- **Análisis por criterio**: M1 acertó 30/30 en los siete criterios; M0 falló 1/30 en `diagnostico`; M2 acertó 30/30 en seis criterios pero falló 15/30 en `insulina`. Detalle completo en [docs/evaluation.md](docs/evaluation.md#primera-evaluación-comparativa-congelada-30-notas-reservadas).
+
+### Tres errores explicados (CA7)
+
+1. **Diabetes tipo 1 no reconocida por la línea base (`NOTA-014`, M0)**: la nota indica *«Diabetes mellitus tipo 1 desde 2009»*. M0 solo busca patrones de diabetes tipo 2, por lo que dejó `diagnostico` en `sin_info` y clasificó al paciente en `revisar` en lugar de `no_candidato`. M1 resuelve este error al codificar explícitamente CIE-10 `E10` frente a `E11`.
+2. **Omisión de negaciones de insulina por el LLM local (15 notas en evaluación con M2, p. ej. `NOTA-003` y `NOTA-006`)**: ante frases explícitas como *«Sin insulina»* o *«No usa insulina»*, `Qwen3-4B` devolvió una lista vacía (`sin_info`). La política conservadora impidió descartar candidatos (CA1 = 0), pero envió 5 de los 10 candidatos reales a `revisar` (sensibilidad de `candidato` = 0,50). M1 evita esta pérdida mediante detección determinista de negación contextual.
+3. **Cita literal pero clínicamente no pertinente (registro 40 en desarrollo con M2) y límite de M1**: en una nota que no mencionaba insulina, M2 justificó `insulina = no_cumple` citando literalmente *«Paciente refiere buena adherencia al tratamiento»*. La cita aprueba un chequeo sintáctico de literalidad (CA2), pero no aporta evidencia clínica válida y produjo un falso candidato. Por su parte, M1 —pese a su 30/30 en notas sintéticas uniformes— dejaría en `sin_info` formulaciones clínicas libres o ambiguas fuera de sus reglas. Esto muestra por qué el asistente solo puede apoyar al médico mostrando la cita exacta y nunca sustituir la decisión humana.
 
 ## Arquitectura
 
@@ -108,9 +136,8 @@ flowchart TB
 
 | Directorio | Responsabilidad |
 |---|---|
-| `src/criterio/` | Componentes reutilizables de privacidad, extracción, evidencias y elegibilidad. |
-| `experiments/` | Exploración, comparación y evaluación de estrategias. |
-| `api/` | Exposición de la solución mediante FastAPI, con separación de rutas, contratos, coordinación y almacenamiento. |
+| `experiments/` | Módulos reutilizables de privacidad, extracción, evidencias, elegibilidad y avisos (`_*.py`), junto a los scripts secuenciales de exploración, modelado y evaluación (`01`–`06`). |
+| `api/` | Exposición de la solución mediante FastAPI, con separación de rutas, contratos, coordinación y almacenamiento, reutilizando directamente la lógica de dominio. |
 | `config/` | Configuración del protocolo y parámetros experimentales. |
 | `tests/` | Pruebas unitarias, de integración y de aceptación. |
 | `data/` | Datos de origen, transformaciones y catálogos de referencia. |
@@ -164,3 +191,5 @@ Los alcances, supuestos, restricciones y mejoras futuras se documentan en [docs/
 [2] Ministerio de Salud de Chile, Departamento de Estadísticas e Información de Salud, «Norma Técnica N.º 231: Estándares de Información en Salud». [En línea]. Disponible en: https://deis.minsal.cl/norma-tecnica-n231-estandares-de-informacion-en-salud/
 
 [3] HL7 Chile, «Guía de implementación Core Chile, FHIR R4». [En línea]. Disponible en: https://hl7chile.cl/fhir/ig/clcore/
+
+[4] J. Dunstan et al., «Chilean Waiting List Corpus (CWLC)», Zenodo, 2023. [En línea]. Disponible en: https://zenodo.org/records/7555181

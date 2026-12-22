@@ -32,7 +32,7 @@ Con muestras pequeñas, informar los conteos junto a los porcentajes e intervalo
 
 ## Productos
 
-Scripts reproducibles en `experiments/`, lógica reutilizable en `src/criterio/`, pruebas en `tests/` y artefactos agregados revisados en `reports/`.
+Scripts reproducibles y módulos reutilizables de dominio en `experiments/`, pruebas en `tests/` y artefactos agregados revisados en `reports/`.
 
 ## M0 en desarrollo
 
@@ -121,3 +121,96 @@ uv run --locked python -m unittest discover -s tests
 ```
 
 Cada ejecución guarda en `data/02_interim/auditoria/modelado-m2-*.json` las huellas de `config/m2.json`, del prompt del sistema y del GGUF, junto a los estados, códigos CIE-10, intervalos verificados, citas rechazadas, tokens y percentiles de latencia.
+
+## Primera evaluación comparativa congelada (30 notas reservadas)
+
+Los tres métodos (M0, M1 y M2) se evaluaron con sus reglas, prompts y configuraciones fijadas previamente sobre [notas_evaluacion.csv](../data/03_processed/notas_evaluacion.csv), cruzando las predicciones con [etiquetas.csv](../data/01_raw/etiquetas.csv) únicamente al calcular métricas. Los dos casos cuyo resultado ya divulgaba el paquete (`NOTA-025` en CA4 y `NOTA-028` en CA5) se reportan también por separado recalculando el F1 macro sobre las 28 notas restantes.
+
+### Comparativa global y eficiencia
+
+| Método | F1 macro (30) | Accuracy (IC 95 % Wilson) | F1 macro (28 no divulg.) | Candidatos (aviso / rev / desc) | Tasa revisión | Latencia p50 | Costo / nota |
+| --- | ---: | --- | ---: | --- | ---: | ---: | ---: |
+| **M0** (palabras clave) | 0,9620 | 29/30 · 96,7 % [83,3 %, 99,4 %] | 0,9564 | 10 / 0 / **0** | 23,3 % (7/30) | 0,3 ms | 0,00 USD |
+| **M1** (NLP spaCy + CIE-10) | **1,0000** | **30/30 · 100,0 % [88,7 %, 100,0 %]** | **1,0000** | **10 / 0 / 0** | **20,0 % (6/30)** | **16,2 ms** | **0,00 USD** |
+| **M2** (Qwen3-4B Q4_K_M local) | 0,7908 | 25/30 · 83,3 % [66,4 %, 92,7 %] | 0,7778 | 5 / 5 / **0** | 36,7 % (11/30) | 13.748 ms | 0,00 USD |
+
+![Evaluación comparativa congelada de M0, M1 y M2 en las 30 notas reservadas](../reports/06_evaluacion_comparativa.png)
+
+### Acuerdo por criterio (sobre 30 notas etiquetadas)
+
+| Criterio | M0 | M1 | M2 | Error observado |
+| --- | ---: | ---: | ---: | --- |
+| `edad` | 30/30 (100 %) | 30/30 (100 %) | 30/30 (100 %) | — |
+| `diagnostico` | 29/30 (96,7 %) | **30/30 (100 %)** | 30/30 (100 %) | M0: 1 `no_cumple → sin_info` (`NOTA-014`, DM1) |
+| `hba1c` | 30/30 (100 %) | 30/30 (100 %) | 30/30 (100 %) | — |
+| `embarazo` | 30/30 (100 %) | 30/30 (100 %) | 30/30 (100 %) | — |
+| `renal` | 30/30 (100 %) | 30/30 (100 %) | 30/30 (100 %) | — |
+| `insulina` | 30/30 (100 %) | **30/30 (100 %)** | 15/30 (50,0 %) | M2: 15 `no_cumple → sin_info` (omite negaciones explícitas) |
+| `otro_estudio` | 30/30 (100 %) | 30/30 (100 %) | 30/30 (100 %) | — |
+
+![Acuerdo por criterio en las 30 notas reservadas](../reports/07_evaluacion_por_criterio.png)
+
+### Verificación de criterios de aceptación (CA1–CA6)
+
+| Criterio | M0 | M1 | M2 | Evidencia medida |
+| --- | :---: | :---: | :---: | --- |
+| **CA1** (0 de 10 candidatos descartados) | Cumple | Cumple | Cumple | 0 descartados en los tres métodos |
+| **CA2** (100 % de citas literales) | Cumple | Cumple | Cumple | M0: 191/191 · M1: 193/193 · M2: 178/178 |
+| **CA3** (0 fugas PII en las 10 notas) | Cumple | Cumple | Cumple | 0 fugas en CSV protegidos, citas y avisos (5 dev + 5 eval) |
+| **CA4** (`NOTA-025` sin HbA1c → `revisar`) | Cumple | Cumple | Cumple | `hba1c = sin_info`, `resultado = revisar` |
+| **CA5** (`NOTA-028` insulina → `no_candidato`) | Cumple | Cumple | Cumple | `insulina = cumple` con cita literal, `resultado = no_candidato` |
+| **CA6** (avisos ≤ 60 palabras, `PAC-###`, sin PII) | Cumple | Cumple | Cumple | Máximo 30 palabras por aviso (M1: 10/10 válidos) |
+
+### Selección de método y decisión sobre M3 (parsimonia)
+
+Se selecciona **M1 (NLP clínico determinista con spaCy + CIE-10)** como asistente de la prueba de concepto: alcanzó **F1 macro = 1,0000** (30/30 global y 210/210 por criterio), codificó los 30 diagnósticos (`E11`: 29, `E10`: 1), cumplió CA1–CA6, opera sin servicios pagados (**0,00 USD/nota**) y responde en **16,2 ms** de mediana frente a **13,7 s** de M2 (849× más rápido).
+
+Bajo el principio de parsimonia definido en `docs/scopes.md`, **no se implementa M3 (arquitectura híbrida con LLM) en esta PoC**: no existe brecha de desempeño observable sobre M1 en las 30 notas reservadas que justifique incorporar ~2,5 GB de modelo cuantizado, latencia de segundos y el riesgo de citas literales no pertinentes observado en M2. M3 queda documentado como evolución futura para notas clínicas reales con prosa heterogénea no estructurada.
+
+![Frontera de calidad (F1 macro) frente a latencia mediana por nota](../reports/08_evaluacion_eficiencia_tradeoff.png)
+
+### Tres errores explicados y límites (CA7)
+
+1. **M0 en evaluación (`NOTA-014`, criterio `diagnostico`)**: la nota registra *«Diabetes mellitus tipo 1 desde 2009»*. Al buscar solo patrones de diabetes tipo 2, M0 dejó el criterio en `sin_info` y derivó el caso a `revisar` en lugar de `no_candidato`. **Mitigación**: M1 normaliza diagnósticos a CIE-10 (`E10` vs. `E11`) y descarta correctamente `NOTA-014` con su cita literal.
+2. **M2 en evaluación (15 notas en `insulina`, p. ej. `NOTA-003`, `NOTA-006`, `NOTA-010`, `NOTA-022` y `NOTA-051`)**: el LLM local 4B omitió negaciones explícitas (*«Sin insulina»* / *«No usa insulina»*) devolviendo lista vacía (`sin_info`). Gracias a la política conservadora no descartó candidatos (CA1 = 0), pero envió 5 de los 10 candidatos reales a `revisar`, bajando la sensibilidad de `candidato` a 0,50 y el F1 macro a 0,7908. **Mitigación**: M1 procesa la negación contextual de forma determinista con 30/30 en `insulina`.
+3. **M2 en desarrollo (registro 40, cita literal pero no pertinente) y límite estructural de M1**: en una nota sin mención de insulina, M2 marcó `insulina = no_cumple` citando literalmente *«Paciente refiere buena adherencia al tratamiento»*; la cita satisface la verificación de subcadena (CA2), pero **no respalda clínicamente el criterio** y generó un falso candidato. Asimismo, aunque M1 acertó 30/30 en estas notas ficticias (muestra pequeña, IC 95 % `[88,7 %, 100 %]`), sus reglas deterministas dejarán en `sin_info` formulaciones libres no previstas (como parafraseos inusuales o notas mal puntuadas). Por ello la decisión clínica nunca debe delegarse al asistente: el médico debe inspeccionar la cita y el equipo científico confirmar la elegibilidad.
+
+### Reproducir la evaluación comparativa
+
+```powershell
+uv run --locked python -m experiments.06_evaluacion_comparativa
+uv run --locked python -m unittest discover -s tests
+```
+
+La corrida queda auditada en `data/02_interim/auditoria/evaluacion-comparativa-*.json` sin texto clínico completo ni datos personales.
+
+## Evaluación de robustez lingüística chilena (30 notas sintéticas independientes)
+
+Para medir generalización fuera de la plantilla uniforme del desafío sin contaminar la evaluación congelada ni ajustar reglas a posteriori, se construyó un conjunto independiente de **30 notas sintéticas pre-anotadas** ([notas_robustez_est01.csv](../data/03_processed/notas_robustez_est01.csv): 10 `candidato`, 10 `no_candidato`, 10 `revisar`). Cada nota adapta un texto base real y anonimizado del **Chilean Waiting List Corpus (CWLC)** de Jocelyn Dunstan et al. (Zenodo 7555181, trazado en la columna `cwlc_base_id`), conservando faltas tipográficas, mayúsculas sin tildes y siglas de APS en Chile (`Pcte`, `RCTE`, `DM2 NIR`, `DM II IR`, `INSULINO REQUERENTE`, `HGO`, `Op (-)`), para someter a **M0, M1 y M2 congelados** a siete categorías de estrés:
+
+1. Abreviaturas chilenas no previstas (5 notas).
+2. Valores exactamente en los umbrales (5 notas).
+3. Negaciones complejas y preguntas abiertas (4 notas).
+4. Medicamentos suspendidos e indicaciones condicionales futuras (5 notas).
+5. Antecedentes familiares (4 notas).
+6. Múltiples valores históricos de HbA1c (4 notas).
+7. Contradicciones entre antecedentes (3 notas).
+
+| Método (congelado) | Oficial EST-01 (30) F1 macro | Estrés CWLC (30) F1 macro | Estrés Accuracy | Estrés cand. descartados | Citas literales | Latencia p50 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **M0** (palabras clave) | 0,9620 | 0,2315 | 11/30 (36,7 %) | **0/10** | 65/65 (100 %) | 0,2 ms |
+| **M1** (spaCy + CIE-10) | **1,0000** | 0,4171 | 15/30 (50,0 %) | **0/10** | 127/127 (100 %) | 10,5 ms |
+| **M2** (`Qwen3-4B` local) | 0,7908 | **0,4549** | 15/30 (50,0 %) | **0/10** | 171/171 (100 %) | 14.058 ms |
+
+![Desempeño de M0, M1 y M2 congelados en las 30 notas sintéticas chilenas de robustez](../reports/09_evaluacion_robustez.png)
+
+### Hallazgos del estrés clínico chileno
+
+- **Protección conservadora sostenida**: incluso fuera de distribución, los tres métodos mantuvieron **0 de 10 candidatos descartados** y **100 % de citas literales verificadas**.
+- **Brecha real frente a la línea base**: M1 casi duplica el F1 macro de M0 (`0,417` vs. `0,232`), confirmando que las reglas simples colapsan ante jerga APS (`0/5` en abreviaturas chilenas, `1/5` en umbrales).
+- **Complementariedad y límites reales**: M2 superó levemente a M1 en estrés (`0,455` vs. `0,417`) porque toleró mejor typos/siglas CWLC (`2/5`, p. ej. `DM2 INSULINO REQUERENTE`, `PCTE`/`RCTE`) y separó mejor **antecedentes familiares** (`3/4`, acertando `ROB-019` donde padre tenía VFG 14 y hermana embarazo de 20 semanas). En contraste, **M2 falló `0/3` en contradicciones** (eligió uno de los dos hechos y descartó en lugar de derivar a `revisar`), mientras M1 acertó `2/3`. Ambos cayeron en **múltiples HbA1c fechados (`1/4`)** y en textos en mayúsculas sin tildes (`CLINICOS`).
+- **Implicación para la PoC y mejoras futuras**: **M1** se mantiene como método seleccionado para la PoC de EST-01 por su rendimiento perfecto en el conjunto oficial (1,000), seguridad en contradicciones, 16 ms y 0 USD. Al mismo tiempo, esta prueba demuestra por qué **un 1,000 en notas sintéticas uniformes no equivale a validación clínica** y define mejoras concretas antes de enfrentar fichas reales: normalización sin tildes, léxico CWLC (`NIR`/`IR`/`Pcte`), detección de sección de antecedentes familiares y resolución cronológica de múltiples HbA1c.
+
+```powershell
+uv run --locked python -m experiments.07_evaluacion_robustez
+```

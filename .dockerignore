@@ -13,7 +13,10 @@
 !experiments/03_modelado_m0.py
 !experiments/04_modelado_m1.py
 !experiments/05_modelado_m2.py
+!experiments/06_evaluacion_comparativa.py
+!experiments/07_evaluacion_robustez.py
 !experiments/_auditoria.py
+!experiments/_avisos.py
 !experiments/_enmascaramiento.py
 !experiments/_desarrollo.py
 !experiments/_elegibilidad.py

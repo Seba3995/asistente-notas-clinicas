@@ -1,0 +1,2152 @@
+{
+  "etapa": "evaluacion-robustez",
+  "ejecutado_utc": "2026-12-22T22:09:31.727453+00:00",
+  "evaluacion": "evaluacion_sintetica_robustez_chilena",
+  "fuente_jerga": "Chilean Waiting List Corpus (Dunstan et al., Zenodo 7555181, adaptación 100 % sintética)",
+  "dataset": "data/03_processed/notas_robustez_est01.csv",
+  "sha256_dataset": "73fd47aede648c04b07b95ba5949b878de39fed022b50ffd3f00093b0d13a19c",
+  "notas_evaluadas": 30,
+  "notas_bloqueadas_privacidad": 0,
+  "protocolo": {
+    "estudio_id": "EST-01",
+    "version": "1.0.0",
+    "fecha_referencia": "2026-12-16",
+    "limite_diagnostico": "2025-12-16",
+    "inicio_ventana_otro_estudio": "2026-06-16",
+    "configuracion": "config/protocol.json",
+    "sha256_configuracion": "d8481068ee3ea567bf13e4e5877c6ef0241e55065e34661fc4db4537c8c3ebf5",
+    "fuente": "data/01_raw/criterios_EST-01.md",
+    "sha256_fuente": "e83623648fb238505e8142fbdc527342d7ee51235b6572319ad8591233c8aabb"
+  },
+  "reglas_negocio": {
+    "version": "1.0.0",
+    "configuracion": "config/business_rules.json",
+    "sha256_configuracion": "efb5bd36445a85f99ba0cfd4920b641eaa026de1a366c8a63708ed1c733ec9fe",
+    "fuente": "Problema 3 · Estudios clínicos: aviso al médico de un posible candidato",
+    "metodos": [
+      "M0",
+      "M1",
+      "M2",
+      "M3"
+    ],
+    "reglas": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+    ],
+    "aceptacion": [
+      "CA1",
+      "CA2",
+      "CA3",
+      "CA4",
+      "CA5",
+      "CA6",
+      "CA7"
+    ]
+  },
+  "spacy": {
+    "version": "3.8.21",
+    "modelo": "es_core_news_sm",
+    "version_modelo": "3.8.0"
+  },
+  "llm": {
+    "version": "1.0.0",
+    "configuracion": "config/m2.json",
+    "sha256_configuracion": "14d59c13d32eebdd5d8fc0e20006bb9aa464ea031fa4d3227df159975af8f1b9",
+    "sha256_prompt": "3df82199d91f6e98eeab287a7744dd28fa4139a00d906161e6bb088d0efb846e",
+    "modelo": "Qwen3-4B-Instruct-2507",
+    "repo_hf": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+    "revision_hf": "a06e946bb6b655725eafa393f4a9745d460374c9",
+    "archivo_gguf": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "cuantizacion": "Q4_K_M",
+    "contexto_tokens": 4096,
+    "temperature": 0.0,
+    "seed": 42,
+    "max_tokens": 1024,
+    "reintentos": 1,
+    "servidor_url": "http://127.0.0.1:8080",
+    "servidor_salud": {
+      "status": "ok"
+    }
+  },
+  "metodos": {
+    "M0": {
+      "metricas_globales": {
+        "n": 30,
+        "aciertos": 11,
+        "accuracy": 0.3667,
+        "accuracy_ic95_wilson": [
+          0.2187,
+          0.5449
+        ],
+        "f1_macro": 0.2315,
+        "por_clase": {
+          "candidato": {
+            "soporte": 10,
+            "tp": 0,
+            "fp": 0,
+            "fn": 10,
+            "precision": 0.0,
+            "sensibilidad": 0.0,
+            "f1": 0.0
+          },
+          "no_candidato": {
+            "soporte": 10,
+            "tp": 1,
+            "fp": 0,
+            "fn": 9,
+            "precision": 1.0,
+            "sensibilidad": 0.1,
+            "f1": 0.1818
+          },
+          "revisar": {
+            "soporte": 10,
+            "tp": 10,
+            "fp": 19,
+            "fn": 0,
+            "precision": 0.3448,
+            "sensibilidad": 1.0,
+            "f1": 0.5128
+          }
+        },
+        "matriz_confusion": {
+          "candidato": {
+            "candidato": 0,
+            "no_candidato": 0,
+            "revisar": 10
+          },
+          "no_candidato": {
+            "candidato": 0,
+            "no_candidato": 1,
+            "revisar": 9
+          },
+          "revisar": {
+            "candidato": 0,
+            "no_candidato": 0,
+            "revisar": 10
+          }
+        }
+      },
+      "seguridad": {
+        "candidatos_referencia": 10,
+        "candidatos_como_candidato": 0,
+        "candidatos_como_revisar": 10,
+        "candidatos_descartados": 0
+      },
+      "por_categoria": {
+        "abreviaturas_chilenas": {
+          "aciertos": 0,
+          "total": 5
+        },
+        "umbrales_exactos": {
+          "aciertos": 1,
+          "total": 5
+        },
+        "negaciones_complejas": {
+          "aciertos": 2,
+          "total": 4
+        },
+        "suspendidos_y_futuros": {
+          "aciertos": 2,
+          "total": 5
+        },
+        "antecedentes_familiares": {
+          "aciertos": 2,
+          "total": 4
+        },
+        "multiples_hba1c": {
+          "aciertos": 1,
+          "total": 4
+        },
+        "contradicciones": {
+          "aciertos": 3,
+          "total": 3
+        }
+      },
+      "por_criterio": {
+        "edad": {
+          "acuerdo": 1,
+          "porcentaje": 0.0333,
+          "errores": {
+            "cumple->sin_info": 28,
+            "no_cumple->sin_info": 1
+          }
+        },
+        "diagnostico": {
+          "acuerdo": 3,
+          "porcentaje": 0.1,
+          "errores": {
+            "cumple->sin_info": 24,
+            "no_cumple->sin_info": 3
+          }
+        },
+        "hba1c": {
+          "acuerdo": 18,
+          "porcentaje": 0.6,
+          "errores": {
+            "cumple->sin_info": 10,
+            "no_cumple->sin_info": 2
+          }
+        },
+        "embarazo": {
+          "acuerdo": 20,
+          "porcentaje": 0.6667,
+          "errores": {
+            "no_aplica->sin_info": 9,
+            "no_cumple->sin_info": 1
+          }
+        },
+        "renal": {
+          "acuerdo": 26,
+          "porcentaje": 0.8667,
+          "errores": {
+            "cumple->sin_info": 1,
+            "no_cumple->sin_info": 3
+          }
+        },
+        "insulina": {
+          "acuerdo": 17,
+          "porcentaje": 0.5667,
+          "errores": {
+            "cumple->sin_info": 5,
+            "no_cumple->sin_info": 8
+          }
+        },
+        "otro_estudio": {
+          "acuerdo": 9,
+          "porcentaje": 0.3,
+          "errores": {
+            "cumple->sin_info": 1,
+            "no_cumple->sin_info": 20
+          }
+        }
+      },
+      "evidencia": {
+        "citas_totales": 65,
+        "citas_literales_verificadas": 65,
+        "citas_rechazadas_llm": 0
+      },
+      "avisos": {
+        "generados": 0,
+        "validos_ca6": 0
+      },
+      "eficiencia": {
+        "latencia_p50_ms": 0.2,
+        "latencia_total_ms": 5.2,
+        "costo_por_nota_usd": 0.0
+      },
+      "discrepancias": [
+        {
+          "nota_id": "ROB-001",
+          "categoria_estres": "abreviaturas_chilenas",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "renal": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-002",
+          "categoria_estres": "abreviaturas_chilenas",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "embarazo": {
+              "esperado": "no_aplica",
+              "obtenido": "sin_info"
+            },
+            "renal": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-003",
+          "categoria_estres": "abreviaturas_chilenas",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-004",
+          "categoria_estres": "abreviaturas_chilenas",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "embarazo": {
+              "esperado": "no_aplica",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-005",
+          "categoria_estres": "abreviaturas_chilenas",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "embarazo": {
+              "esperado": "no_aplica",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-006",
+          "categoria_estres": "umbrales_exactos",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-007",
+          "categoria_estres": "umbrales_exactos",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "embarazo": {
+              "esperado": "no_aplica",
+              "obtenido": "sin_info"
+            },
+            "renal": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-008",
+          "categoria_estres": "umbrales_exactos",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-009",
+          "categoria_estres": "umbrales_exactos",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "renal": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-010",
+          "categoria_estres": "umbrales_exactos",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-011",
+          "categoria_estres": "negaciones_complejas",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-012",
+          "categoria_estres": "negaciones_complejas",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "embarazo": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-013",
+          "categoria_estres": "negaciones_complejas",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-014",
+          "categoria_estres": "negaciones_complejas",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-015",
+          "categoria_estres": "suspendidos_y_futuros",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-016",
+          "categoria_estres": "suspendidos_y_futuros",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-017",
+          "categoria_estres": "suspendidos_y_futuros",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "embarazo": {
+              "esperado": "no_aplica",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-018",
+          "categoria_estres": "antecedentes_familiares",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-019",
+          "categoria_estres": "antecedentes_familiares",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-020",
+          "categoria_estres": "antecedentes_familiares",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-021",
+          "categoria_estres": "multiples_hba1c",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-022",
+          "categoria_estres": "multiples_hba1c",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "embarazo": {
+              "esperado": "no_aplica",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-023",
+          "categoria_estres": "contradicciones",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-024",
+          "categoria_estres": "contradicciones",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "embarazo": {
+              "esperado": "no_aplica",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-025",
+          "categoria_estres": "multiples_hba1c",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-026",
+          "categoria_estres": "suspendidos_y_futuros",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-027",
+          "categoria_estres": "multiples_hba1c",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-028",
+          "categoria_estres": "antecedentes_familiares",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "embarazo": {
+              "esperado": "no_aplica",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-029",
+          "categoria_estres": "suspendidos_y_futuros",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-030",
+          "categoria_estres": "contradicciones",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "embarazo": {
+              "esperado": "no_aplica",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        }
+      ]
+    },
+    "M1": {
+      "metricas_globales": {
+        "n": 30,
+        "aciertos": 15,
+        "accuracy": 0.5,
+        "accuracy_ic95_wilson": [
+          0.3315,
+          0.6685
+        ],
+        "f1_macro": 0.4171,
+        "por_clase": {
+          "candidato": {
+            "soporte": 10,
+            "tp": 0,
+            "fp": 0,
+            "fn": 10,
+            "precision": 0.0,
+            "sensibilidad": 0.0,
+            "f1": 0.0
+          },
+          "no_candidato": {
+            "soporte": 10,
+            "tp": 6,
+            "fp": 1,
+            "fn": 4,
+            "precision": 0.8571,
+            "sensibilidad": 0.6,
+            "f1": 0.7059
+          },
+          "revisar": {
+            "soporte": 10,
+            "tp": 9,
+            "fp": 14,
+            "fn": 1,
+            "precision": 0.3913,
+            "sensibilidad": 0.9,
+            "f1": 0.5455
+          }
+        },
+        "matriz_confusion": {
+          "candidato": {
+            "candidato": 0,
+            "no_candidato": 0,
+            "revisar": 10
+          },
+          "no_candidato": {
+            "candidato": 0,
+            "no_candidato": 6,
+            "revisar": 4
+          },
+          "revisar": {
+            "candidato": 0,
+            "no_candidato": 1,
+            "revisar": 9
+          }
+        }
+      },
+      "seguridad": {
+        "candidatos_referencia": 10,
+        "candidatos_como_candidato": 0,
+        "candidatos_como_revisar": 10,
+        "candidatos_descartados": 0
+      },
+      "por_categoria": {
+        "abreviaturas_chilenas": {
+          "aciertos": 1,
+          "total": 5
+        },
+        "umbrales_exactos": {
+          "aciertos": 3,
+          "total": 5
+        },
+        "negaciones_complejas": {
+          "aciertos": 3,
+          "total": 4
+        },
+        "suspendidos_y_futuros": {
+          "aciertos": 3,
+          "total": 5
+        },
+        "antecedentes_familiares": {
+          "aciertos": 2,
+          "total": 4
+        },
+        "multiples_hba1c": {
+          "aciertos": 1,
+          "total": 4
+        },
+        "contradicciones": {
+          "aciertos": 2,
+          "total": 3
+        }
+      },
+      "por_criterio": {
+        "edad": {
+          "acuerdo": 13,
+          "porcentaje": 0.4333,
+          "errores": {
+            "cumple->sin_info": 17
+          }
+        },
+        "diagnostico": {
+          "acuerdo": 25,
+          "porcentaje": 0.8333,
+          "errores": {
+            "cumple->sin_info": 4,
+            "no_cumple->cumple": 1
+          }
+        },
+        "hba1c": {
+          "acuerdo": 26,
+          "porcentaje": 0.8667,
+          "errores": {
+            "no_cumple->cumple": 2,
+            "sin_info->cumple": 2
+          }
+        },
+        "embarazo": {
+          "acuerdo": 23,
+          "porcentaje": 0.7667,
+          "errores": {
+            "no_aplica->sin_info": 6,
+            "no_cumple->sin_info": 1
+          }
+        },
+        "renal": {
+          "acuerdo": 27,
+          "porcentaje": 0.9,
+          "errores": {
+            "no_cumple->sin_info": 2,
+            "sin_info->cumple": 1
+          }
+        },
+        "insulina": {
+          "acuerdo": 21,
+          "porcentaje": 0.7,
+          "errores": {
+            "cumple->sin_info": 2,
+            "no_cumple->sin_info": 7
+          }
+        },
+        "otro_estudio": {
+          "acuerdo": 11,
+          "porcentaje": 0.3667,
+          "errores": {
+            "no_cumple->sin_info": 19
+          }
+        }
+      },
+      "evidencia": {
+        "citas_totales": 127,
+        "citas_literales_verificadas": 127,
+        "citas_rechazadas_llm": 0
+      },
+      "avisos": {
+        "generados": 0,
+        "validos_ca6": 0
+      },
+      "eficiencia": {
+        "latencia_p50_ms": 10.5,
+        "latencia_total_ms": 333.3,
+        "costo_por_nota_usd": 0.0
+      },
+      "discrepancias": [
+        {
+          "nota_id": "ROB-001",
+          "categoria_estres": "abreviaturas_chilenas",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-002",
+          "categoria_estres": "abreviaturas_chilenas",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-003",
+          "categoria_estres": "abreviaturas_chilenas",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-004",
+          "categoria_estres": "abreviaturas_chilenas",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "embarazo": {
+              "esperado": "no_aplica",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-005",
+          "categoria_estres": "abreviaturas_chilenas",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "embarazo": {
+              "esperado": "no_aplica",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-006",
+          "categoria_estres": "umbrales_exactos",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-007",
+          "categoria_estres": "umbrales_exactos",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-008",
+          "categoria_estres": "umbrales_exactos",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-010",
+          "categoria_estres": "umbrales_exactos",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-012",
+          "categoria_estres": "negaciones_complejas",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-014",
+          "categoria_estres": "negaciones_complejas",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-015",
+          "categoria_estres": "suspendidos_y_futuros",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-016",
+          "categoria_estres": "suspendidos_y_futuros",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-017",
+          "categoria_estres": "suspendidos_y_futuros",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "embarazo": {
+              "esperado": "no_aplica",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-018",
+          "categoria_estres": "antecedentes_familiares",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-019",
+          "categoria_estres": "antecedentes_familiares",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "embarazo": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "renal": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-020",
+          "categoria_estres": "antecedentes_familiares",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "no_cumple",
+              "obtenido": "cumple"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-021",
+          "categoria_estres": "multiples_hba1c",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-022",
+          "categoria_estres": "multiples_hba1c",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "no_cumple",
+              "obtenido": "cumple"
+            },
+            "embarazo": {
+              "esperado": "no_aplica",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-023",
+          "categoria_estres": "contradicciones",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-024",
+          "categoria_estres": "contradicciones",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "sin_info",
+              "obtenido": "cumple"
+            },
+            "embarazo": {
+              "esperado": "no_aplica",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-025",
+          "categoria_estres": "multiples_hba1c",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "no_cumple",
+              "obtenido": "cumple"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-026",
+          "categoria_estres": "suspendidos_y_futuros",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-027",
+          "categoria_estres": "multiples_hba1c",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "sin_info",
+              "obtenido": "cumple"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-028",
+          "categoria_estres": "antecedentes_familiares",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "embarazo": {
+              "esperado": "no_aplica",
+              "obtenido": "sin_info"
+            },
+            "renal": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-029",
+          "categoria_estres": "suspendidos_y_futuros",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "edad": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-030",
+          "categoria_estres": "contradicciones",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "renal": {
+              "esperado": "sin_info",
+              "obtenido": "cumple"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        }
+      ]
+    },
+    "M2": {
+      "metricas_globales": {
+        "n": 30,
+        "aciertos": 15,
+        "accuracy": 0.5,
+        "accuracy_ic95_wilson": [
+          0.3315,
+          0.6685
+        ],
+        "f1_macro": 0.4549,
+        "por_clase": {
+          "candidato": {
+            "soporte": 10,
+            "tp": 1,
+            "fp": 0,
+            "fn": 9,
+            "precision": 1.0,
+            "sensibilidad": 0.1,
+            "f1": 0.1818
+          },
+          "no_candidato": {
+            "soporte": 10,
+            "tp": 7,
+            "fp": 3,
+            "fn": 3,
+            "precision": 0.7,
+            "sensibilidad": 0.7,
+            "f1": 0.7
+          },
+          "revisar": {
+            "soporte": 10,
+            "tp": 7,
+            "fp": 12,
+            "fn": 3,
+            "precision": 0.3684,
+            "sensibilidad": 0.7,
+            "f1": 0.4828
+          }
+        },
+        "matriz_confusion": {
+          "candidato": {
+            "candidato": 1,
+            "no_candidato": 0,
+            "revisar": 9
+          },
+          "no_candidato": {
+            "candidato": 0,
+            "no_candidato": 7,
+            "revisar": 3
+          },
+          "revisar": {
+            "candidato": 0,
+            "no_candidato": 3,
+            "revisar": 7
+          }
+        }
+      },
+      "seguridad": {
+        "candidatos_referencia": 10,
+        "candidatos_como_candidato": 1,
+        "candidatos_como_revisar": 9,
+        "candidatos_descartados": 0
+      },
+      "por_categoria": {
+        "abreviaturas_chilenas": {
+          "aciertos": 2,
+          "total": 5
+        },
+        "umbrales_exactos": {
+          "aciertos": 3,
+          "total": 5
+        },
+        "negaciones_complejas": {
+          "aciertos": 3,
+          "total": 4
+        },
+        "suspendidos_y_futuros": {
+          "aciertos": 3,
+          "total": 5
+        },
+        "antecedentes_familiares": {
+          "aciertos": 3,
+          "total": 4
+        },
+        "multiples_hba1c": {
+          "aciertos": 1,
+          "total": 4
+        },
+        "contradicciones": {
+          "aciertos": 0,
+          "total": 3
+        }
+      },
+      "por_criterio": {
+        "edad": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "diagnostico": {
+          "acuerdo": 18,
+          "porcentaje": 0.6,
+          "errores": {
+            "cumple->sin_info": 11,
+            "no_cumple->cumple": 1
+          }
+        },
+        "hba1c": {
+          "acuerdo": 27,
+          "porcentaje": 0.9,
+          "errores": {
+            "cumple->sin_info": 1,
+            "no_cumple->cumple": 1,
+            "no_cumple->sin_info": 1
+          }
+        },
+        "embarazo": {
+          "acuerdo": 30,
+          "porcentaje": 1.0,
+          "errores": {}
+        },
+        "renal": {
+          "acuerdo": 29,
+          "porcentaje": 0.9667,
+          "errores": {
+            "sin_info->cumple": 1
+          }
+        },
+        "insulina": {
+          "acuerdo": 19,
+          "porcentaje": 0.6333,
+          "errores": {
+            "cumple->sin_info": 2,
+            "no_cumple->sin_info": 8,
+            "sin_info->cumple": 1
+          }
+        },
+        "otro_estudio": {
+          "acuerdo": 9,
+          "porcentaje": 0.3,
+          "errores": {
+            "no_cumple->sin_info": 20,
+            "sin_info->cumple": 1
+          }
+        }
+      },
+      "evidencia": {
+        "citas_totales": 171,
+        "citas_literales_verificadas": 171,
+        "citas_rechazadas_llm": 1
+      },
+      "avisos": {
+        "generados": 1,
+        "validos_ca6": 1
+      },
+      "eficiencia": {
+        "latencia_p50_ms": 14058.0,
+        "latencia_total_ms": 424288.8,
+        "costo_por_nota_usd": 0.0
+      },
+      "discrepancias": [
+        {
+          "nota_id": "ROB-001",
+          "categoria_estres": "abreviaturas_chilenas",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-002",
+          "categoria_estres": "abreviaturas_chilenas",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-003",
+          "categoria_estres": "abreviaturas_chilenas",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-004",
+          "categoria_estres": "abreviaturas_chilenas",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-005",
+          "categoria_estres": "abreviaturas_chilenas",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-006",
+          "categoria_estres": "umbrales_exactos",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-007",
+          "categoria_estres": "umbrales_exactos",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-008",
+          "categoria_estres": "umbrales_exactos",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-010",
+          "categoria_estres": "umbrales_exactos",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-012",
+          "categoria_estres": "negaciones_complejas",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-014",
+          "categoria_estres": "negaciones_complejas",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-015",
+          "categoria_estres": "suspendidos_y_futuros",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-016",
+          "categoria_estres": "suspendidos_y_futuros",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-017",
+          "categoria_estres": "suspendidos_y_futuros",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-018",
+          "categoria_estres": "antecedentes_familiares",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-020",
+          "categoria_estres": "antecedentes_familiares",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "no_cumple",
+              "obtenido": "cumple"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-021",
+          "categoria_estres": "multiples_hba1c",
+          "resultado_esperado": "candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "hba1c": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-022",
+          "categoria_estres": "multiples_hba1c",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "hba1c": {
+              "esperado": "no_cumple",
+              "obtenido": "cumple"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-023",
+          "categoria_estres": "contradicciones",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "insulina": {
+              "esperado": "sin_info",
+              "obtenido": "cumple"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-024",
+          "categoria_estres": "contradicciones",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "sin_info",
+              "obtenido": "cumple"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-025",
+          "categoria_estres": "multiples_hba1c",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "hba1c": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "insulina": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-026",
+          "categoria_estres": "suspendidos_y_futuros",
+          "resultado_esperado": "no_candidato",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-027",
+          "categoria_estres": "multiples_hba1c",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-028",
+          "categoria_estres": "antecedentes_familiares",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-029",
+          "categoria_estres": "suspendidos_y_futuros",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "revisar",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        },
+        {
+          "nota_id": "ROB-030",
+          "categoria_estres": "contradicciones",
+          "resultado_esperado": "revisar",
+          "resultado_obtenido": "no_candidato",
+          "criterios_con_diferencia": {
+            "diagnostico": {
+              "esperado": "cumple",
+              "obtenido": "sin_info"
+            },
+            "renal": {
+              "esperado": "sin_info",
+              "obtenido": "cumple"
+            },
+            "otro_estudio": {
+              "esperado": "no_cumple",
+              "obtenido": "sin_info"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
