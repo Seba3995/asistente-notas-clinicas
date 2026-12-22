@@ -1,8 +1,10 @@
 {
   "estudio_id": "EST-01",
+  "version": "1.0.0",
   "ficticio": true,
   "fecha_referencia": "2026-12-16",
   "fuente": "data/01_raw/criterios_EST-01.md",
+  "sha256_fuente": "e83623648fb238505e8142fbdc527342d7ee51235b6572319ad8591233c8aabb",
   "inclusion": {
     "edad": {
       "minimo_anios_inclusive": 40,

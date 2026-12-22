@@ -9,6 +9,18 @@ El mini ETL de `experiments/` aplica el mismo enmascarador local a las 60 notas 
 
 Las máscaras mantienen los índices por carácter del texto original. Para recuperar evidencia, `cita_literal` comprueba que el intervalo sea válido, que permanezca intacto y que coincida exactamente con el fragmento original. La pertinencia clínica de la cita se evaluará cuando se implemente la extracción.
 
+## Formalización de los criterios
+
+El protocolo original de EST-01 es la fuente de verdad. Sus criterios, umbrales y fecha de referencia se formalizan manualmente en una configuración versionada y validada con Pydantic. Así M0–M3 se comparan con las mismas reglas y se puede reproducir cada corrida. [Protocolo original](../data/01_raw/criterios_EST-01.md) · [Configuración estructurada](../config/protocol.json)
+
+| Regla temporal | Fecha aplicable en EST-01 |
+| --- | --- |
+| Referencia del estudio | 16 de diciembre de 2026 |
+| Diagnóstico de diabetes tipo 2 con al menos un año de antigüedad | Diagnóstico del 16 de diciembre de 2025 o anterior |
+| Participación en otro estudio durante los últimos seis meses | Ventana del 16 de junio al 16 de diciembre de 2026, inclusive |
+
+El ETL verifica la huella del protocolo original y registra la versión, las huellas de ambos archivos y las fechas de corte. Si cambia el documento fuente, se revisa y versiona la formalización antes de preparar otra corrida. La incorporación semiautomática de nuevos protocolos queda para una extensión futura.
+
 ## Resultado de la preparación
 
 | Partición | Notas de origen | Preparadas sin máscaras | Preparadas con máscaras | Revisión local |

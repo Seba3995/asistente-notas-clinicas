@@ -31,6 +31,7 @@ En caso de contradicción, preservar la especificación del protocolo y los requ
 - Mantener trazabilidad de configuraciones, versiones, semillas cuando apliquen, conjuntos de datos, decisiones y resultados.
 - Implementar progresivamente M0 (baseline), M1 (NLP determinista), M2 (LLM local) y M3 (híbrido selectivo).
 - Mantener el motor de elegibilidad y la verificación de evidencias independientes del método de extracción.
+- Aplicar en M0–M3 los criterios y la fecha de referencia formalizados en preparación. Los extractores entregan evidencia mediante el contrato Pydantic `Hallazgos`.
 - No utilizar etiquetas de evaluación en inferencia, prompts, reglas ajustadas durante el test o selección retrospectiva sin declarar el sesgo.
 - Registrar por separado desarrollo, primera evaluación congelada, regresión y evaluación nueva reservada. No presentar resultados de regresión como generalización independiente.
 - No inventar métricas, experimentos ejecutados, pruebas aprobadas o características implementadas.

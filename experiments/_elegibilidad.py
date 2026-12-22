@@ -1,0 +1,173 @@
+"""Contrato de hallazgos y decisión de EST-01 para cualquier extractor."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import date
+from typing import Literal
+
+from pydantic import Field, NonNegativeInt, PositiveInt, model_validator
+
+from experiments._protocolo import Estado, FechasProtocolo, ModeloEST01, ProtocoloEST01
+
+Intervalo = tuple[int, int]
+VerificarCita = Callable[[int, int], str | None]
+
+
+class Evidencia[T](ModeloEST01):
+    valor: T
+    intervalo: tuple[NonNegativeInt, PositiveInt] = Field(
+        description="Posiciones de caracteres en la nota protegida, con extremo final exclusivo."
+    )
+
+    @model_validator(mode="after")
+    def validar_intervalo(self) -> "Evidencia[T]":
+        if self.intervalo[0] >= self.intervalo[1]:
+            raise ValueError("El intervalo de evidencia debe tener longitud positiva.")
+        return self
+
+
+class RangoFecha(ModeloEST01):
+    inicio: date
+    fin: date
+
+    @model_validator(mode="after")
+    def validar_fechas(self) -> "RangoFecha":
+        if self.inicio > self.fin:
+            raise ValueError("El intervalo de fechas está invertido.")
+        return self
+
+
+class Participacion(ModeloEST01):
+    tipo: Literal["actual", "previa", "negada"]
+    meses: NonNegativeInt | None = Field(
+        default=None, description="Meses desde la participación previa o cubiertos por la negación."
+    )
+    fecha: RangoFecha | None = None
+
+    @model_validator(mode="after")
+    def validar_temporalidad(self) -> "Participacion":
+        if self.fecha is not None and (self.tipo != "previa" or self.meses is not None):
+            raise ValueError("La fecha corresponde a participación previa sin duración relativa.")
+        if self.tipo == "actual" and self.meses is not None:
+            raise ValueError("Usa meses solo para participación previa o negada.")
+        return self
+
+
+type Antiguedad = NonNegativeInt | RangoFecha | None
+
+
+class Hallazgos(ModeloEST01):
+    """Valores clínicos observados y sus posiciones. Una lista vacía indica ausencia de evidencia."""
+
+    edad: list[Evidencia[NonNegativeInt]] = Field(default_factory=list)
+    diagnostico: list[Evidencia[Antiguedad]] = Field(
+        default_factory=list, description="Diabetes tipo 2 con antigüedad en años o rango de fechas."
+    )
+    hba1c: list[Evidencia[float]] = Field(default_factory=list, description="HbA1c en porcentaje.")
+    embarazo: list[Evidencia[bool]] = Field(default_factory=list)
+    renal: list[Evidencia[float]] = Field(default_factory=list, description="VFG en mL/min.")
+    insulina: list[Evidencia[bool]] = Field(default_factory=list)
+    otro_estudio: list[Evidencia[Participacion]] = Field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Criterio:
+    estado: Estado
+    intervalo: Intervalo | None = None
+    metadato: str | None = None
+
+
+def _estado(condicion: bool) -> Estado:
+    return "cumple" if condicion else "no_cumple"
+
+
+def _diagnostico(valor: Antiguedad, fechas: FechasProtocolo, anios: int) -> Estado:
+    if isinstance(valor, int):
+        return _estado(valor >= anios)
+    corte = fechas.limite_diagnostico
+    if valor is None or valor.inicio > fechas.referencia or valor.inicio <= corte < valor.fin:
+        return "sin_info"
+    return _estado(valor.fin <= corte)
+
+
+def _otro_estudio(valor: Participacion, fechas: FechasProtocolo, meses: int) -> Estado:
+    if valor.tipo == "negada":
+        if valor.meses is not None and valor.meses < meses:
+            return "sin_info"
+        return "no_cumple"
+    if valor.tipo == "actual":
+        return "cumple"
+    if valor.meses is not None:
+        return _estado(valor.meses <= meses)
+    rango, corte = valor.fecha, fechas.inicio_ventana_otro_estudio
+    if rango is None or rango.inicio > fechas.referencia or rango.inicio < corte <= rango.fin:
+        return "sin_info"
+    return _estado(rango.inicio >= corte)
+
+
+def _resolver[T](
+    hallazgos: list[Evidencia[T]], clasificar: Callable[[T], Estado], verificar: VerificarCita
+) -> Criterio:
+    estados: dict[Estado, Intervalo] = {}
+    for evidencia in hallazgos:
+        if verificar(*evidencia.intervalo) is None:
+            return Criterio("sin_info")
+        estados.setdefault(clasificar(evidencia.valor), evidencia.intervalo)
+    if len(estados) == 1:
+        estado, intervalo = next(iter(estados.items()))
+        return Criterio(estado, intervalo)
+    return Criterio("sin_info")
+
+
+def aplicar_protocolo(
+    hallazgos: Hallazgos,
+    sexo: str,
+    protocolo: ProtocoloEST01,
+    fechas: FechasProtocolo,
+    verificar: VerificarCita,
+) -> dict[str, Criterio]:
+    """Verificar las citas y aplicar umbrales y excepciones a los valores extraídos."""
+    inclusion, exclusion = protocolo.inclusion, protocolo.exclusion
+    edad, hba1c = inclusion.edad, inclusion.hba1c
+    criterios = {
+        "edad": _resolver(hallazgos.edad, lambda n: _estado(
+            edad.minimo_anios_inclusive <= n <= edad.maximo_anios_inclusive
+        ), verificar),
+        "diagnostico": _resolver(hallazgos.diagnostico, lambda valor: _diagnostico(
+            valor, fechas, inclusion.diagnostico.antiguedad_minima_anios_inclusive
+        ), verificar),
+        "hba1c": _resolver(hallazgos.hba1c, lambda n: _estado(
+            hba1c.minimo_porcentaje_inclusive <= n <= hba1c.maximo_porcentaje_inclusive
+        ), verificar),
+        "renal": _resolver(hallazgos.renal, lambda n: _estado(
+            n < exclusion.renal.vfg_menor_que_ml_min
+        ), verificar),
+        "embarazo": _resolver(hallazgos.embarazo, _estado, verificar),
+        "insulina": _resolver(hallazgos.insulina, _estado, verificar),
+        "otro_estudio": _resolver(hallazgos.otro_estudio, lambda valor: _otro_estudio(
+            valor, fechas, exclusion.otro_estudio.ventana_meses
+        ), verificar),
+    }
+    embarazo = exclusion.embarazo.no_aplica
+    if sexo == str(embarazo.sexo_biologico_codigo):
+        criterios["embarazo"] = Criterio("no_aplica", metadato="sexo_biologico_codigo")
+    else:
+        edad_embarazo = _resolver(hallazgos.edad, lambda n: _estado(
+            n > embarazo.edad_mayor_que_anios
+        ), verificar)
+        if edad_embarazo.estado == "cumple":
+            criterios["embarazo"] = Criterio("no_aplica", edad_embarazo.intervalo)
+    return criterios
+
+
+def decidir(criterios: dict[str, Criterio], protocolo: ProtocoloEST01) -> str:
+    """Derivar la decisión global con independencia del método de extracción."""
+    inclusiones = [criterios[clave].estado for clave, _ in protocolo.inclusion]
+    exclusiones = [criterios[clave].estado for clave, _ in protocolo.exclusion]
+    if "no_cumple" in inclusiones or "cumple" in exclusiones:
+        return "no_candidato"
+    if all(estado == "cumple" for estado in inclusiones) and all(
+        estado in ("no_cumple", "no_aplica") for estado in exclusiones
+    ):
+        return "candidato"
+    return "revisar"

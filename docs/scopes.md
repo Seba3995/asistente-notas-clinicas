@@ -19,7 +19,7 @@ La PoC prioriza la solución más sencilla que satisfaga los requisitos y demues
 
 ## Protocolo demostrativo
 
-El protocolo es ficticio y no representa una recomendación clínica. Contempla tres criterios de inclusión y cuatro de exclusión. La especificación original se conserva en los datos locales y se representará en una configuración versionada para su aplicación determinista.
+EST-01 es un protocolo ficticio con tres inclusiones y cuatro exclusiones. La especificación original es la fuente de verdad. En la preparación se formalizan sus criterios y su fecha de referencia en una configuración versionada común a M0–M3. [Formalización de criterios](data_preparation.md#formalización-de-los-criterios)
 
 El motor deberá reconocer:
 
@@ -102,7 +102,7 @@ Se evitarán datos originales en logs, despliegue, artefactos individuales versi
 ## Mejoras futuras
 
 - Interoperabilidad HL7 FHIR R4 conforme a Core Chile, validando los perfiles y terminologías aplicables.
-- Soporte de múltiples protocolos configurables y versionados.
+- Incorporación semiautomática de nuevos protocolos y soporte de múltiples estudios.
 - Procesamiento por lotes, escalamiento y manejo de grandes volúmenes de notas clínicas.
 - Optimización de inferencia, gestión de concurrencia y benchmarking de recursos.
 - Evaluación con notas representativas, anotación clínica independiente y análisis de seguridad.
