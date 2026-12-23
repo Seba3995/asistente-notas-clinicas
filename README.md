@@ -1,5 +1,18 @@
 # Asistente para identificar candidatos a estudios clínicos
 
+<div align="center">
+
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![uv](https://img.shields.io/badge/uv-0.13.5-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.168.4-009688?logo=fastapi&logoColor=white)](https://asistente-notas-clinicas.fastapicloud.dev/docs)
+[![spaCy](https://img.shields.io/badge/spaCy-es__core__news__sm-09A3D5?logo=spacy&logoColor=white)](https://spacy.io/)
+[![LLM local](https://img.shields.io/badge/LLM%20local-Qwen3--4B%20GGUF-FFD21E?logo=huggingface&logoColor=000000)](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF)
+[![Pydantic](https://img.shields.io/badge/Pydantic-2.14.4-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+[![Datos ficticios](https://img.shields.io/badge/Datos-100%25%20ficticios-187464)](docs/privacy.md)
+
+</div>
+
 ## Descripción
 
 Esta prueba de concepto propone un asistente que revisa notas clínicas ficticias y avisa al médico cuando un paciente podría participar en un estudio. Para cada criterio, muestra el fragmento de la nota que respalda la evaluación o indica qué información falta.
@@ -55,7 +68,7 @@ En la preparación, los criterios de EST-01 se formalizan manualmente en una con
 
 Los archivos de origen se mantienen en `data/01_raw/`. Los catálogos de referencia se conservan en `data/reference/`. Los directorios `02_interim/` y `03_processed/` están reservados para transformaciones intermedias y resultados estructurados cuando sea necesario persistirlos.
 
-Los experimentos se desarrollan mediante scripts de Python organizados secuencialmente en `experiments/`, con celdas interactivas `# %%` compatibles con Visual Studio Code. Los módulos reutilizables de dominio (`_*.py`) viven en ese mismo directorio, independientes de FastAPI, para preservar las huellas de auditoría y evitar duplicar lógica entre experimentación y servicio.
+Los experimentos se desarrollan mediante scripts de Python organizados secuencialmente en `experiments/`, con celdas interactivas `# %%` compatibles con Visual Studio Code. Sus módulos reutilizables de dominio (`_*.py`) permanecen desacoplados de FastAPI en `experiments/` para preservar las huellas de auditoría históricas, mientras la API utiliza una copia autocontenida y coherente en `api/dominio/` para aislar el despliegue en FastAPI Cloud.
 
 La evaluación considerará:
 
@@ -98,9 +111,17 @@ Para comprobar límites fuera de la plantilla oficial sin reajustar los métodos
 
 ### Tres errores explicados (CA7)
 
-1. **Diabetes tipo 1 no reconocida por la línea base (`NOTA-014`, M0)**: la nota indica *«Diabetes mellitus tipo 1 desde 2009»*. M0 solo busca patrones de diabetes tipo 2, por lo que dejó `diagnostico` en `sin_info` y clasificó al paciente en `revisar` en lugar de `no_candidato`. M1 resuelve este error al codificar explícitamente CIE-10 `E10` frente a `E11`.
-2. **Omisión de negaciones de insulina por el LLM local (15 notas en evaluación con M2, p. ej. `NOTA-003` y `NOTA-006`)**: ante frases explícitas como *«Sin insulina»* o *«No usa insulina»*, `Qwen3-4B` devolvió una lista vacía (`sin_info`). La política conservadora impidió descartar candidatos (CA1 = 0), pero envió 5 de los 10 candidatos reales a `revisar` (sensibilidad de `candidato` = 0,50). M1 evita esta pérdida mediante detección determinista de negación contextual.
-3. **Cita literal pero clínicamente no pertinente (registro 40 en desarrollo con M2) y límite de M1**: en una nota que no mencionaba insulina, M2 justificó `insulina = no_cumple` citando literalmente *«Paciente refiere buena adherencia al tratamiento»*. La cita aprueba un chequeo sintáctico de literalidad (CA2), pero no aporta evidencia clínica válida y produjo un falso candidato. Por su parte, M1 —pese a su 30/30 en notas sintéticas uniformes— dejaría en `sin_info` formulaciones clínicas libres o ambiguas fuera de sus reglas. Esto muestra por qué el asistente solo puede apoyar al médico mostrando la cita exacta y nunca sustituir la decisión humana.
+En las 30 notas etiquetadas del paquete proporcionado para el problema, el asistente **M1 obtuvo un F1 macro de 1,0000**, la regla simple **M0 obtuvo 0,9620** y **M2 obtuvo 0,7908**. Los tres casos de la tabla provienen del mismo paquete. Los dos primeros tienen etiqueta oficial y el tercero se observó durante el desarrollo.
+
+| Nota y fragmento clínico | Error observado | Respuesta de M1 |
+| --- | --- | --- |
+| **`NOTA-014`** · «Diabetes mellitus tipo 1 desde 2009» | M0 dejó el diagnóstico sin información y derivó la nota a `revisar`. | Identificó diabetes tipo 1 (`E10`) y devolvió `no_candidato`, tal como indica la etiqueta. |
+| **`NOTA-003`** · «Sin insulina» | M2 omitió la negación, dejó el criterio como `sin_info` y envió a `revisar` una nota etiquetada como `candidato`. La omisión de negaciones afectó el criterio de insulina en 15 notas y llevó a revisión a 5 de los 10 candidatos de referencia. | Reconoció la negación, marcó la exclusión por insulina como `no_cumple` y devolvió `candidato`. |
+| **`NOTA-040`** · «Paciente refiere buena adherencia al tratamiento» | M2 citó esa frase para marcar `insulina = no_cumple` y devolvió `candidato`. La cita es literal, pero la nota carece de evidencia sobre el uso de insulina. Este caso de desarrollo carece de etiqueta oficial. | Dejó insulina como `sin_info` y devolvió `revisar` para verificar el dato faltante. |
+
+Estos casos respaldan la elección de **M1 para la PoC** con las notas oficiales. En la prueba independiente de robustez, **M2 obtuvo el mayor F1 macro (0,4549 frente a 0,4171 de M1)**. Mostró una ventaja en algunos casos donde importaba interpretar el contexto, como distinguir los antecedentes familiares de los del paciente. Ambos acertaron 15 de 30 decisiones. [Resultados de robustez](docs/evaluation.md#evaluación-de-robustez-lingüística-chilena-30-notas-sintéticas-independientes)
+
+M2 se probó con un solo LLM local cuantizado y una configuración. Queda por explorar si otros modelos, ajustes de parámetros o cambios en el system prompt pueden conservar esa capacidad contextual y reducir las omisiones de negaciones y las citas poco pertinentes. Esa optimización y su evaluación requieren una etapa adicional.
 
 ## Arquitectura
 
@@ -145,7 +166,7 @@ flowchart TB
 
 | Directorio | Responsabilidad |
 |---|---|
-| `experiments/` | Módulos reutilizables de privacidad, extracción, evidencias, elegibilidad y avisos (`_*.py`), junto a los scripts secuenciales de exploración, modelado y evaluación (`01`–`06`). |
+| `experiments/` | Módulos reutilizables de privacidad, extracción, evidencias, elegibilidad y avisos (`_*.py`), junto a los scripts secuenciales de exploración, modelado y evaluación (`01`–`07`). |
 | `api/` | Rutas en `main.py`, contratos Pydantic en `contratos.py`, coordinación en `servicio.py` y lógica clínica de M1, privacidad y avisos en `dominio/`. |
 | `config/` | Configuración del protocolo y parámetros experimentales. |
 | `tests/` | Pruebas unitarias, de integración y de aceptación. |
@@ -175,21 +196,44 @@ Se contempla el uso de catálogos de la Norma Técnica N.º 231 del Ministerio d
 - Pydantic para validar el protocolo, los hallazgos y los contratos HTTP.
 - FastAPI para la API de demostración con Swagger UI.
 - uv para gestión de entorno y dependencias.
-- pytest y Ruff para pruebas y calidad del código.
+- `unittest` y Ruff para pruebas y calidad del código.
 - Docker para ejecución local reproducible.
 - GitHub Actions y FastAPI Cloud para despliegue.
 
-Las dependencias se incorporarán a medida que se implementen los componentes.
+Las dependencias quedan fijadas en `pyproject.toml` y `uv.lock`.
 
 ## Ejecución y despliegue
 
-El perfil de datos se ejecuta localmente con uv. El Dockerfile reproduce ese mismo entorno para los experimentos a partir de `uv.lock`. [Reproducir el perfil](docs/data_understanding.md#reproducir-el-perfil)
+El perfil de datos y los experimentos se ejecutan localmente con uv o dentro del contenedor definido en `Dockerfile` a partir de `uv.lock`. [Reproducir el perfil](docs/data_understanding.md#reproducir-el-perfil)
 
 ### API local y Swagger UI
+
+Con `uv`:
 
 ```powershell
 uv sync --locked
 uv run --locked --no-sync fastapi dev
+```
+
+Con Docker (construye la imagen `est01-datos:local` y expone la API solo en `127.0.0.1:8000`):
+
+```powershell
+docker compose up --build api
+```
+
+Para ejecutar los experimentos (`01`–`07`, incluido M2) o las pruebas dentro de Docker:
+
+```powershell
+# Experimentos deterministas y evaluaciones reutilizando la auditoría verificada de M2
+docker compose --profile experimentos run --rm experimentos .venv/bin/python -m experiments.06_evaluacion_comparativa --reutilizar-m2
+docker compose --profile experimentos run --rm experimentos .venv/bin/python -m experiments.07_evaluacion_robustez --reutilizar-m2
+
+# Opcional: levantar llama-server en Docker para correr M2 (05, 06 o 07 sin --reutilizar-m2)
+docker compose --profile llm up -d llama-server
+docker compose --profile experimentos run --rm experimentos .venv/bin/python -m experiments.05_modelado_m2
+
+# Suite completa de pruebas sin red dentro del contenedor (con data/ en solo lectura)
+docker run --rm --network none --mount type=bind,source=$PWD/data,target=/app/data,readonly est01-datos:local .venv/bin/python -m unittest discover -s tests
 ```
 
 Abre [Swagger UI en FastAPI Cloud](https://asistente-notas-clinicas.fastapicloud.dev/docs) o usa `http://127.0.0.1:8000/docs` al ejecutar en local. Las solicitudes `POST` usan datos ficticios y requieren `datos_ficticios` con valor `true`.

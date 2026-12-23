@@ -25,4 +25,4 @@ Medir detección y enmascaramiento por tipo de identificador, falsos positivos d
 
 ## Estado y limitaciones
 
-El módulo de preparación aplica el mismo enmascaramiento local a las 60 notas antes de la extracción. Las notas con señales de identificación sin resolver pasan a revisión local. Los CSV protegidos conservan por separado los lotes de desarrollo y de evaluación reservada. La comprobación de fugas de extremo a extremo sigue pendiente. [Preparación de datos](data_preparation.md)
+El módulo de preparación aplica el mismo enmascaramiento local a las 60 notas antes de la extracción. Las notas con señales de identificación sin resolver pasan a revisión local. Los CSV protegidos conservan por separado los lotes de desarrollo y de evaluación reservada. La comprobación de fugas de extremo a extremo (CA3) quedó verificada en las 10 notas con datos personales inventados: 0 fugas en entrada protegida, citas y avisos para M0, M1 y M2, con resguardo automatizado en las pruebas. [Preparación de datos](data_preparation.md) · [Evaluación](evaluation.md#verificación-de-criterios-de-aceptación-ca1ca6)

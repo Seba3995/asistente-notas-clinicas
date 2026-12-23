@@ -8,4 +8,5 @@ COPY . .
 RUN uv sync --locked --no-dev --no-python-downloads
 
 USER 10001:10001
+EXPOSE 8000
 CMD [".venv/bin/python", "experiments/01_comprension_datos.py"]

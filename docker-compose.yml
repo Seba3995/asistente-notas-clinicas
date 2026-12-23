@@ -1,6 +1,34 @@
 services:
+  api:
+    build: .
+    image: est01-datos:local
+    ports:
+      - "127.0.0.1:8000:8000"
+    command:
+      - .venv/bin/fastapi
+      - run
+      - api/main.py
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+
+  experimentos:
+    build: .
+    image: est01-datos:local
+    profiles: ["experimentos"]
+    environment:
+      - LLAMA_SERVER_URL=http://llama-server:8080
+    volumes:
+      - ./data:/app/data:ro
+      - ./data/02_interim/auditoria:/app/data/02_interim/auditoria
+      - ./data/03_processed:/app/data/03_processed
+      - ./reports:/app/reports
+      - ./models:/app/models:ro
+
   llama-server:
     image: ghcr.io/ggml-org/llama.cpp:server
+    profiles: ["llm"]
     ports:
       - "127.0.0.1:8080:8080"
     volumes:

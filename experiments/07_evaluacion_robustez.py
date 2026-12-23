@@ -6,6 +6,7 @@ jerga clínica chilena inspirada en el Chilean Waiting List Corpus (Dunstan et a
 7555181), para medir generalización fuera de la plantilla oficial sin modificar los métodos.
 """
 
+import argparse
 import csv
 import json
 import sys
@@ -32,9 +33,39 @@ else:
     )
 
 
+def _buscar_m2_robustez(
+    directorio: Path,
+    sha256_dataset: str,
+    traza_protocolo: dict,
+    traza_negocio: dict,
+    traza_m2: dict,
+) -> tuple[Path, dict, dict]:
+    """Localizar la auditoría de robustez previa más reciente compatible para reutilizar M2."""
+    for ruta in sorted(directorio.glob("evaluacion-robustez-*.json"), reverse=True):
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+        llm = datos.get("llm") or {}
+        m2 = (datos.get("metodos") or {}).get("M2")
+        if m2 is None:
+            continue
+        if (
+            datos.get("sha256_dataset") == sha256_dataset
+            and (datos.get("protocolo") or {}).get("sha256_configuracion")
+            == traza_protocolo["sha256_configuracion"]
+            and (datos.get("reglas_negocio") or {}).get("sha256_configuracion")
+            == traza_negocio["sha256_configuracion"]
+            and llm.get("sha256_configuracion") == traza_m2["sha256_configuracion"]
+            and llm.get("sha256_prompt") == traza_m2["sha256_prompt"]
+            and llm.get("revision_hf") == traza_m2["revision_hf"]
+        ):
+            return ruta, m2, llm
+    raise ValueError(
+        "No se encontró una auditoría evaluacion-robustez compatible para reutilizar M2."
+    )
+
+
 # %%
-def ejecutar() -> tuple[dict, Path, Path]:
-    """Correr M0, M1 y M2 congelados sobre las 24 notas sintéticas de robustez."""
+def ejecutar(*, reutilizar_m2: bool = False) -> tuple[dict, Path, Path]:
+    """Correr M0, M1 y M2 congelados sobre las 30 notas sintéticas de robustez."""
     from importlib import import_module
 
     import spacy
@@ -66,14 +97,14 @@ def ejecutar() -> tuple[dict, Path, Path]:
     )
     config_m2, traza_m2 = cargar_config_m2(ROOT, CONFIG_M2)
     base_url = url_servidor_m2(config_m2)
-    salud = verificar_servidor(base_url)
+    salud = None if reutilizar_m2 else verificar_servidor(base_url)
 
     ruta_csv = ROOT / CSV_ROBUSTEZ
     datos_csv = ruta_csv.read_bytes()
     with ruta_csv.open(encoding="utf-8-sig", newline="") as fuente:
         filas = list(csv.DictReader(fuente, strict=True))
 
-    # Preparar y verificar privacidad de las 24 notas sintéticas antes de extraer.
+    # Preparar y verificar privacidad de las 30 notas sintéticas antes de extraer.
     preparadas = []
     bloqueadas = 0
     for fila in filas:
@@ -211,11 +242,24 @@ def ejecutar() -> tuple[dict, Path, Path]:
             "discrepancias": discrepancias,
         }
 
+    sha256_dataset = sha256(datos_csv).hexdigest()
+    if reutilizar_m2:
+        ruta_m2_prev, resultado_m2, llm_prev = _buscar_m2_robustez(
+            directorio, sha256_dataset, traza_protocolo, traza_negocio, traza_m2
+        )
+        llm_auditoria = {
+            **llm_prev,
+            "reutilizado_desde": ruta_m2_prev.relative_to(ROOT).as_posix(),
+        }
+    else:
+        resultado_m2 = _evaluar("M2")
+        llm_auditoria = {**traza_m2, "servidor_url": base_url, "servidor_salud": salud}
+
     robustez = {
         "evaluacion": "evaluacion_sintetica_robustez_chilena",
         "fuente_jerga": "Chilean Waiting List Corpus (Dunstan et al., Zenodo 7555181, adaptación 100 % sintética)",
         "dataset": CSV_ROBUSTEZ.as_posix(),
-        "sha256_dataset": sha256(datos_csv).hexdigest(),
+        "sha256_dataset": sha256_dataset,
         "notas_evaluadas": len(preparadas),
         "notas_bloqueadas_privacidad": bloqueadas,
         "protocolo": traza_protocolo,
@@ -225,11 +269,11 @@ def ejecutar() -> tuple[dict, Path, Path]:
             "modelo": MODELO_SPACY,
             "version_modelo": nlp.meta.get("version"),
         },
-        "llm": {**traza_m2, "servidor_url": base_url, "servidor_salud": salud},
+        "llm": llm_auditoria,
         "metodos": {
             "M0": _evaluar("M0"),
             "M1": _evaluar("M1"),
-            "M2": _evaluar("M2"),
+            "M2": resultado_m2,
         },
     }
     auditoria = guardar_corrida(directorio, "evaluacion-robustez", robustez)
@@ -238,14 +282,22 @@ def ejecutar() -> tuple[dict, Path, Path]:
 
 
 # %%
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     """Ejecutar la evaluación de robustez y publicar resumen agregado y figura."""
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from experiments._graficos import graficar_robustez
 
+    parser = argparse.ArgumentParser(description="Evaluación de robustez clínica de EST-01.")
+    parser.add_argument(
+        "--reutilizar-m2",
+        action="store_true",
+        help="Reutilizar el bloque M2 de una auditoría previa con huellas idénticas.",
+    )
+    args = parser.parse_args(argv)
+
     try:
-        robustez, auditoria, figura = ejecutar()
+        robustez, auditoria, figura = ejecutar(reutilizar_m2=args.reutilizar_m2)
         graficar_robustez(robustez, figura)
     except (OSError, ValueError, TypeError, KeyError, csv.Error, URLError) as exc:
         print(

@@ -7,6 +7,10 @@
 !config/protocol.json
 !config/business_rules.json
 !config/m2.json
+!api/
+!api/*.py
+!api/dominio/
+!api/dominio/*.py
 !experiments/
 !experiments/01_comprension_datos.py
 !experiments/02_preparacion_datos.py
@@ -26,3 +30,5 @@
 !experiments/_protocolo.py
 !experiments/_reglas_negocio.py
 !experiments/_graficos.py
+!tests/
+!tests/*.py

@@ -72,3 +72,39 @@ class EvaluacionTest(TestCase):
                 bloque["evidencia"]["citas_literales_verificadas"],
                 bloque["evidencia"]["citas_totales"],
             )
+
+    def test_reutilizar_m2_exige_huellas_compatibles(self):
+        comp_mod = import_module("experiments.06_evaluacion_comparativa")
+        rob_mod = import_module("experiments.07_evaluacion_robustez")
+        corrida_comp = sorted(AUDITORIA_DIR.glob("evaluacion-comparativa-*.json"))[-1]
+        datos_comp = json.loads(corrida_comp.read_text(encoding="utf-8"))
+        huellas = {
+            clave: datos_comp[clave]
+            for clave in (
+                "csv_procesado",
+                "sha256_fuentes",
+                "sha256_configuracion",
+                "sha256_enmascarador",
+                "protocolo",
+                "reglas_negocio",
+            )
+        }
+        ruta, m2, _ = comp_mod._buscar_m2_comparativa(AUDITORIA_DIR, huellas, datos_comp["llm"])
+        self.assertEqual(ruta, corrida_comp)
+        self.assertEqual(m2["metricas_globales"]["f1_macro"], 0.7908)
+
+        llm_alterado = {**datos_comp["llm"], "sha256_prompt": "0" * 64}
+        with self.assertRaises(ValueError):
+            comp_mod._buscar_m2_comparativa(AUDITORIA_DIR, huellas, llm_alterado)
+
+        corrida_rob = sorted(AUDITORIA_DIR.glob("evaluacion-robustez-*.json"))[-1]
+        datos_rob = json.loads(corrida_rob.read_text(encoding="utf-8"))
+        ruta_r, m2_r, _ = rob_mod._buscar_m2_robustez(
+            AUDITORIA_DIR,
+            datos_rob["sha256_dataset"],
+            datos_rob["protocolo"],
+            datos_rob["reglas_negocio"],
+            datos_rob["llm"],
+        )
+        self.assertEqual(ruta_r, corrida_rob)
+        self.assertEqual(m2_r["metricas_globales"]["f1_macro"], 0.4549)

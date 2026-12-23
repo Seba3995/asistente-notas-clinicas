@@ -7,6 +7,7 @@ en las 10 notas con datos personales ficticios (CA3), casos de aceptación (CA4 
 avisos al médico (CA6), métricas por criterio y eficiencia/costo (R8).
 """
 
+import argparse
 import csv
 import json
 import math
@@ -128,8 +129,37 @@ def _fragmentos_enmascarados_memoria(
     return fragmentos
 
 
+def _buscar_m2_comparativa(
+    directorio: Path, huellas: dict, traza_m2: dict
+) -> tuple[Path, dict, dict]:
+    """Localizar la auditoría comparativa previa más reciente compatible para reutilizar M2."""
+    for ruta in sorted(directorio.glob("evaluacion-comparativa-*.json"), reverse=True):
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+        llm = datos.get("llm") or {}
+        m2 = (datos.get("metodos") or {}).get("M2")
+        if m2 is None:
+            continue
+        if (
+            datos.get("csv_procesado") == huellas["csv_procesado"]
+            and datos.get("sha256_fuentes") == huellas["sha256_fuentes"]
+            and datos.get("sha256_configuracion") == huellas["sha256_configuracion"]
+            and datos.get("sha256_enmascarador") == huellas["sha256_enmascarador"]
+            and (datos.get("protocolo") or {}).get("sha256_configuracion")
+            == huellas["protocolo"]["sha256_configuracion"]
+            and (datos.get("reglas_negocio") or {}).get("sha256_configuracion")
+            == huellas["reglas_negocio"]["sha256_configuracion"]
+            and llm.get("sha256_configuracion") == traza_m2["sha256_configuracion"]
+            and llm.get("sha256_prompt") == traza_m2["sha256_prompt"]
+            and llm.get("revision_hf") == traza_m2["revision_hf"]
+        ):
+            return ruta, m2, llm
+    raise ValueError(
+        "No se encontró una auditoría evaluacion-comparativa compatible para reutilizar M2."
+    )
+
+
 # %%
-def ejecutar() -> tuple[dict, Path, Path]:
+def ejecutar(*, reutilizar_m2: bool = False) -> tuple[dict, Path, Path]:
     """Evaluar M0, M1 y M2 congelados en las 30 notas etiquetadas y comprobar CA1–CA6."""
     import spacy
 
@@ -170,7 +200,7 @@ def ejecutar() -> tuple[dict, Path, Path]:
     )
     config_m2, traza_m2 = cargar_config_m2(ROOT, CONFIG_M2)
     base_url = url_servidor_m2(config_m2)
-    salud = verificar_servidor(base_url)
+    salud = None if reutilizar_m2 else verificar_servidor(base_url)
     ejemplos = json.loads((ROOT / EJEMPLOS_ACEPTACION).read_text(encoding="utf-8"))
 
     huellas = {
@@ -457,10 +487,22 @@ def ejecutar() -> tuple[dict, Path, Path]:
             "discrepancias": discrepancias,
         }
 
+    if reutilizar_m2:
+        ruta_m2_prev, resultado_m2, llm_prev = _buscar_m2_comparativa(
+            directorio, huellas, traza_m2
+        )
+        llm_auditoria = {
+            **llm_prev,
+            "reutilizado_desde": ruta_m2_prev.relative_to(ROOT).as_posix(),
+        }
+    else:
+        resultado_m2 = _evaluar_metodo("M2")
+        llm_auditoria = {**traza_m2, "servidor_url": base_url, "servidor_salud": salud}
+
     resultados = {
         "M0": _evaluar_metodo("M0"),
         "M1": _evaluar_metodo("M1"),
-        "M2": _evaluar_metodo("M2"),
+        "M2": resultado_m2,
     }
     comparacion = {
         "evaluacion": "primera_evaluacion_congelada",
@@ -474,7 +516,7 @@ def ejecutar() -> tuple[dict, Path, Path]:
             "modelo": MODELO_SPACY,
             "version_modelo": nlp.meta.get("version"),
         },
-        "llm": {**traza_m2, "servidor_url": base_url, "servidor_salud": salud},
+        "llm": llm_auditoria,
         **huellas,
         "metodos": resultados,
     }
@@ -484,14 +526,22 @@ def ejecutar() -> tuple[dict, Path, Path]:
 
 
 # %%
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     """Ejecutar la evaluación comparativa congelada y publicar resumen agregado."""
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from experiments._graficos import graficar_paquete_evaluacion
 
+    parser = argparse.ArgumentParser(description="Evaluación comparativa congelada de EST-01.")
+    parser.add_argument(
+        "--reutilizar-m2",
+        action="store_true",
+        help="Reutilizar el bloque M2 de una auditoría previa con huellas idénticas.",
+    )
+    args = parser.parse_args(argv)
+
     try:
-        comparacion, auditoria, figura = ejecutar()
+        comparacion, auditoria, figura = ejecutar(reutilizar_m2=args.reutilizar_m2)
         figuras = graficar_paquete_evaluacion(comparacion, figura.parent)
     except (OSError, ValueError, TypeError, KeyError, csv.Error, URLError) as exc:
         print(

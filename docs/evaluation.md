@@ -77,7 +77,7 @@ M1 reemplaza las expresiones literales de M0 por un pipeline NLP clínico determ
 | Revisar por información clínica | 6 |
 | Revisión local por privacidad | 0 |
 
-En las 30 notas de desarrollo, M1 alcanzó una cobertura de decisión de 24 de 30 notas y codificó los 30 diagnósticos en CIE-10 (`E11`: 29, `E10`: 1), clasificando el caso de diabetes tipo 1 como `no_cumple` (`no_candidato`). La comparación formal entre métodos queda reservada para el cierre tras implementar M2 y M3.
+En las 30 notas de desarrollo, M1 alcanzó una cobertura de decisión de 24 de 30 notas y codificó los 30 diagnósticos en CIE-10 (`E11`: 29, `E10`: 1), clasificando el caso de diabetes tipo 1 como `no_cumple` (`no_candidato`). En esta etapa de desarrollo la comparación formal sobre el lote reservado se mantuvo cerrada hasta congelar M2.
 
 ![Decisiones de M1 en las 30 notas de desarrollo](../reports/04_modelado_m1.png)
 
@@ -99,7 +99,7 @@ M2 extrae hechos estructurados mediante el modelo local cuantizado `Qwen3-4B-Ins
 | Revisar por información clínica | 13 |
 | Revisión local por privacidad | 0 |
 
-En las 30 notas de desarrollo ejecutadas localmente con `llama-server` sobre Vulkan (AMD Radeon RX 580), M2 registró **0 fallos de extracción**, **0 reintentos**, **0 citas rechazadas por literalidad**, costo de servicio externo de **0,00 USD**, mediana de latencia **p50 = 13,2 s/nota** (**p95 = 16,3 s/nota**, total **416,6 s**) y **7.003 tokens de salida** (233,4 por nota). Codificó los 30 diagnósticos en CIE-10 (`E11`: 29, `E10`: 1) y coincidió con M1 en seis de siete criterios (`edad`, `diagnostico`, `hba1c`, `embarazo`, `renal` y `otro_estudio`). En `insulina` dejó 20 notas como `sin_info` (reduciendo la cobertura de decisión a 17 de 30) y, en una nota sin mención de insulina (registro 40), devolvió una cita literal pero no pertinente (*«Paciente refiere buena adherencia al tratamiento»*) como respaldo de `no_cumple`. Ese hallazgo evidencia la diferencia entre literalidad y pertinencia clínica y justifica explorar el enfoque híbrido selectivo (M3).
+En las 30 notas de desarrollo ejecutadas localmente con `llama-server` sobre Vulkan (AMD Radeon RX 580), M2 registró **0 fallos de extracción**, **0 reintentos**, **0 citas rechazadas por literalidad**, costo de servicio externo de **0,00 USD**, mediana de latencia **p50 = 13,2 s/nota** (**p95 = 16,3 s/nota**, total **416,6 s**) y **7.003 tokens de salida** (233,4 por nota). Codificó los 30 diagnósticos en CIE-10 (`E11`: 29, `E10`: 1) y coincidió con M1 en seis de siete criterios (`edad`, `diagnostico`, `hba1c`, `embarazo`, `renal` y `otro_estudio`). En `insulina` dejó 20 notas como `sin_info` (reduciendo la cobertura de decisión a 17 de 30) y, en una nota sin mención de insulina (registro 40), devolvió una cita literal pero no pertinente (*«Paciente refiere buena adherencia al tratamiento»*) como respaldo de `no_cumple`. Ese hallazgo evidenció la diferencia entre literalidad y pertinencia clínica y orientó evaluar M0–M2 antes de decidir sobre M3.
 
 ![Decisiones de M2 en las 30 notas de desarrollo](../reports/05_modelado_m2.png)
 
@@ -109,14 +109,15 @@ Para reproducir la corrida localmente con `llama-server` (Vulkan o CPU) o median
 # Descargar el GGUF fijado en models/ (solo la primera vez)
 uv run --locked python -c "from pathlib import Path; from experiments._m2 import asegurar_modelo_gguf, cargar_config_m2; cfg, _ = cargar_config_m2(Path('.'), Path('config/m2.json')); print(asegurar_modelo_gguf(Path('.'), cfg))"
 
-# Opción A: servidor estándar reproducible en Docker (CPU)
-docker compose up -d llama-server
+# Opción A: servidor estándar reproducible en Docker (CPU, perfil opcional llm)
+docker compose --profile llm up -d llama-server
 
 # Opción B: servidor nativo local con aceleración Vulkan (mismo puerto 127.0.0.1:8080)
 .\tools\llama-cpp\llama-server.exe --model models\Qwen3-4B-Instruct-2507-Q4_K_M.gguf --host 127.0.0.1 --port 8080 --ctx-size 4096 --jinja --parallel 1 -ngl 99
 
-# Ejecutar M2 sobre desarrollo y pruebas unitarias (las pruebas usan cliente simulado)
+# Ejecutar M2 sobre desarrollo (en local con uv o dentro de Docker contra llama-server) y pruebas unitarias
 uv run --locked python -m experiments.05_modelado_m2
+docker compose --profile experimentos run --rm experimentos .venv/bin/python -m experiments.05_modelado_m2
 uv run --locked python -m unittest discover -s tests
 ```
 
@@ -179,6 +180,8 @@ Bajo el principio de parsimonia definido en `docs/scopes.md`, **no se implementa
 
 ```powershell
 uv run --locked python -m experiments.06_evaluacion_comparativa
+# En Docker (con --reutilizar-m2 verifica huellas y reutiliza el bloque M2 auditado sin relanzar el LLM)
+docker compose --profile experimentos run --rm experimentos .venv/bin/python -m experiments.06_evaluacion_comparativa --reutilizar-m2
 uv run --locked python -m unittest discover -s tests
 ```
 
@@ -213,4 +216,5 @@ Para medir generalización fuera de la plantilla uniforme del desafío sin conta
 
 ```powershell
 uv run --locked python -m experiments.07_evaluacion_robustez
+docker compose --profile experimentos run --rm experimentos .venv/bin/python -m experiments.07_evaluacion_robustez --reutilizar-m2
 ```

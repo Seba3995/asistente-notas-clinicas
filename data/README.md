@@ -11,4 +11,4 @@ La prueba de concepto usa exclusivamente datos ficticios. El paquete incluye ide
 
 Conservar los archivos de `01_raw/` tal como se distribuyeron. Los directorios `01_raw/`, `02_interim/` y `03_processed/` se versionan intencionalmente y deben quedar fuera del despliegue a producción.
 
-El ETL usa las claves de `etiquetas.csv` para separar los lotes. Las clases de referencia se usan para calcular métricas después de generar las predicciones. El entorno de desarrollo de M0 consume el CSV protegido de desarrollo.
+El ETL usa las claves de `etiquetas.csv` para separar los lotes. Las clases de referencia se usan para calcular métricas después de generar las predicciones. Los experimentos de desarrollo de M0, M1 y M2 consumen el CSV protegido de desarrollo.
