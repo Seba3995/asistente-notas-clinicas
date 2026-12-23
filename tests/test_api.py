@@ -129,3 +129,55 @@ class ApiTest(TestCase):
         self.assertEqual(registro["accion"], "acepto_evaluar")
         self.assertEqual(registro["paciente_id"], "PAC-001")
         self.assertTrue(registro["registrado_utc"].endswith("+00:00"))
+
+    def test_ejemplos_openapi_y_tags_en_orden_del_flujo(self):
+        esquema = self.cliente.get("/openapi.json").json()
+        self.assertEqual(
+            [tag["name"] for tag in esquema["tags"]],
+            ["Privacidad", "Elegibilidad EST-01", "Revisión médica", "Estado"],
+        )
+
+        ej_ofuscar = esquema["paths"]["/ofuscar"]["post"]["requestBody"]["content"][
+            "application/json"
+        ]["examples"]
+        r_prep = self.cliente.post("/ofuscar", json=ej_ofuscar["nota_con_identificadores"]["value"])
+        self.assertEqual(r_prep.status_code, 200)
+        self.assertEqual(r_prep.json()["estado"], "preparada")
+        self.assertEqual(r_prep.json()["fragmentos_enmascarados"], 4)
+
+        r_bloq = self.cliente.post("/ofuscar", json=ej_ofuscar["nota_con_dato_dudoso"]["value"])
+        self.assertEqual(r_bloq.status_code, 200)
+        self.assertEqual(r_bloq.json()["estado"], "revision_local")
+
+        ej_eval = esquema["paths"]["/evaluaciones"]["post"]["requestBody"]["content"][
+            "application/json"
+        ]["examples"]
+        r_cand = self.cliente.post("/evaluaciones", json=ej_eval["posible_candidato"]["value"])
+        self.assertEqual(r_cand.json()["resultado"], "candidato")
+        self.assertIsNotNone(r_cand.json()["aviso"])
+        self.assertLessEqual(r_cand.json()["aviso"]["palabras"], 60)
+
+        r_ca4 = self.cliente.post("/evaluaciones", json=ej_eval["sin_hba1c_revisar"]["value"])
+        self.assertEqual(r_ca4.json()["resultado"], "revisar")
+        self.assertEqual(r_ca4.json()["criterios"]["hba1c"]["estado"], "sin_info")
+
+        r_ca5 = self.cliente.post(
+            "/evaluaciones", json=ej_eval["uso_insulina_no_candidato"]["value"]
+        )
+        self.assertEqual(r_ca5.json()["resultado"], "no_candidato")
+        self.assertEqual(r_ca5.json()["criterios"]["insulina"]["estado"], "cumple")
+
+        r_pii = self.cliente.post(
+            "/evaluaciones", json=ej_eval["identificador_residual_bloqueo"]["value"]
+        )
+        self.assertTrue(r_pii.json()["revision_local"])
+        self.assertEqual(r_pii.json()["resultado"], "revisar")
+
+        ej_rev = esquema["paths"]["/revisiones"]["post"]["requestBody"]["content"][
+            "application/json"
+        ]["examples"]
+        for clave, item in ej_rev.items():
+            with self.subTest(ejemplo=clave):
+                resp = self.cliente.post("/revisiones", json=item["value"])
+                self.assertEqual(resp.status_code, 201)
+                self.assertEqual(resp.json()["accion"], clave)
